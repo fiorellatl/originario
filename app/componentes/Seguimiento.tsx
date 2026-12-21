@@ -1,6 +1,6 @@
 "use client";
 
-import { Check, Compass, Copy, ExternalLink, FileText, HelpCircle, Landmark, MessageCircle, Quote, Search, Split, Upload } from "lucide-react";
+import { Check, Compass, Paperclip, ThumbsDown, ThumbsUp, RefreshCw, Copy, ExternalLink, FileText, HelpCircle, Landmark, MessageCircle, Quote, Search, Split, Upload } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { Vista } from "@/src/web/vista";
 import ArbolVivo, { NIVEL_TEXTO } from "./ArbolVivo";
@@ -13,7 +13,7 @@ import NotaInvestigador from "./NotaInvestigador";
 
 const ETIQUETA = NIVEL_TEXTO;
 const PASO = {
-  familysearch: { icono: Search, titulo: "Buscar en FamilySearch" },
+  familysearch: { icono: Search, titulo: "Buscar en línea" },
   archivo: { icono: Landmark, titulo: "Pedir a un archivo" },
   familia: { icono: MessageCircle, titulo: "Preguntar en la familia" },
   otro: { icono: Compass, titulo: "Otras pistas" },
@@ -27,6 +27,9 @@ export default function Seguimiento({ id, familySearchDisponible }: { id: string
   const [elegidos, setElegidos] = useState<string[]>([]);
   const [copiado, setCopiado] = useState(false);
   const [elegida, setElegida] = useState<string>();
+  const [enviando, setEnviando] = useState<string>();
+  const [errorRespuesta, setErrorRespuesta] = useState<string>();
+  const notaDoc = useRef<HTMLTextAreaElement>(null);
   const formSubida = useRef<HTMLFormElement>(null);
 
   const cargar = useCallback(async () => {
@@ -71,6 +74,25 @@ export default function Seguimiento({ id, familySearchDisponible }: { id: string
       setElegidos([]);
       void cargar();
     }
+  }
+
+  async function responder(cuerpo: Record<string, string>) {
+    setEnviando(cuerpo.accion ?? cuerpo.valor);
+    setErrorRespuesta(undefined);
+    const r = await fetch(`/api/investigaciones/${id}/respuestas`, {
+      method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(cuerpo),
+    }).catch(() => undefined);
+    const j = r ? await r.json().catch(() => ({})) : {};
+    setEnviando(undefined);
+    if (!r || !r.ok) setErrorRespuesta((j as { error?: string }).error ?? "No pudimos guardar tu respuesta. Revisa tu conexión e inténtalo otra vez.");
+    else void cargar();
+  }
+
+  function tengoDocumento(nombre: string) {
+    const t = notaDoc.current;
+    if (t && !t.value) t.value = `Documento sobre ${nombre}: `;
+    document.getElementById("subir")?.scrollIntoView({ behavior: "smooth", block: "start" });
+    setTimeout(() => t?.focus({ preventScroll: true }), 400);
   }
 
   if (error) return <div className="ficha-cabecera"><h1>No encontramos esta investigación</h1><p className="meta" style={{ marginTop: 8 }}>{error}</p></div>;
@@ -133,6 +155,29 @@ export default function Seguimiento({ id, familySearchDisponible }: { id: string
             <div className="ficha-persona" aria-live="polite">
               <h3>{persona.nombre}</h3>
               {(persona.anios || persona.lugar) && <p className="meta">{[persona.anios, persona.lugar].filter(Boolean).join(" · ")}</p>}
+              <div className="tu-respuesta">
+                <p className="pregunta">¿Es parte de tu familia, tal como lo muestra el árbol?</p>
+                <div className="botones-respuesta">
+                  <button type="button" className={`boton secundario${persona.respuesta?.valor === "si" ? " marcado" : ""}`} aria-pressed={persona.respuesta?.valor === "si"}
+                    onClick={() => responder({ personaId: persona.id, valor: persona.respuesta?.valor === "si" && !persona.respuesta.enviada ? "borrar" : "si" })} aria-busy={enviando === "si"}>
+                    <ThumbsUp size={18} aria-hidden="true" />Sí, es correcto
+                  </button>
+                  <button type="button" className={`boton secundario${persona.respuesta?.valor === "no" ? " marcado" : ""}`} aria-pressed={persona.respuesta?.valor === "no"}
+                    onClick={() => responder({ personaId: persona.id, valor: persona.respuesta?.valor === "no" && !persona.respuesta.enviada ? "borrar" : "no" })} aria-busy={enviando === "no"}>
+                    <ThumbsDown size={18} aria-hidden="true" />No es así
+                  </button>
+                  <button type="button" className="boton texto" onClick={() => tengoDocumento(persona.nombre)}>
+                    <Paperclip size={18} aria-hidden="true" />Tengo un documento
+                  </button>
+                </div>
+                {persona.respuesta && (
+                  <p className="meta">
+                    {persona.respuesta.valor === "si" ? "Lo confirmas tú: queda como dato de la familia hasta que un documento lo pruebe." : "Dijiste que no es así: la próxima búsqueda revisa esta rama."}
+                    {persona.respuesta.enviada ? " Ya lo tuvimos en cuenta." : ""}
+                  </p>
+                )}
+                {errorRespuesta && <p className="alerta" role="alert">{errorRespuesta}</p>}
+              </div>
               {persona.hallazgos.length === 0 ? (
                 <p className="sub" style={{ marginTop: 8 }}>{investigando ? "Todavía estamos buscando datos de esta persona." : "Aún no encontramos datos con fuente para esta persona."}</p>
               ) : (
@@ -165,6 +210,17 @@ export default function Seguimiento({ id, familySearchDisponible }: { id: string
                 </ul>
               )}
             </div>
+          )}
+        </section>
+      )}
+
+      {vista.respuestasNuevas > 0 && (
+        <section className="aviso-respuestas" aria-live="polite">
+          <p><strong>{vista.respuestasNuevas === 1 ? "Tienes 1 respuesta nueva" : `Tienes ${vista.respuestasNuevas} respuestas nuevas`}</strong> sobre el árbol. {investigando ? "Cuando termine esta búsqueda, seguimos con ellas." : "Cuando termines de revisar, seguimos buscando con ellas."}</p>
+          {!investigando && (
+            <button type="button" className="boton" onClick={() => responder({ accion: "buscar" })} aria-busy={enviando === "buscar"}>
+              <RefreshCw size={20} aria-hidden="true" />Seguir buscando
+            </button>
           )}
         </section>
       )}
@@ -211,7 +267,19 @@ export default function Seguimiento({ id, familySearchDisponible }: { id: string
                   <div key={t} className="grupo-pasos">
                     <h3><span className="icono-redondo"><Icono size={18} aria-hidden="true" /></span>{PASO[t].titulo}</h3>
                     <ul>
-                      {lista.map((p, i) => <li key={i}><strong>{p.descripcion}</strong>{p.detalle && <span className="meta">{p.detalle}</span>}</li>)}
+                      {lista.map((p, i) => (
+                        <li key={i}>
+                          <strong>{p.descripcion}</strong>
+                          {p.detalle && <span className="meta">{p.detalle}</span>}
+                          {p.enlaces.length > 0 && (
+                            <span className="enlaces-paso">
+                              {p.enlaces.map((e) => (
+                                <a key={e.url} href={e.url} target="_blank" rel="noopener noreferrer">{e.texto}<ExternalLink size={16} aria-label="(se abre en otra pestaña)" /></a>
+                              ))}
+                            </span>
+                          )}
+                        </li>
+                      ))}
                     </ul>
                   </div>
                 );
@@ -257,7 +325,7 @@ export default function Seguimiento({ id, familySearchDisponible }: { id: string
             )}
           </section>
 
-          <section className="tarjeta">
+          <section className="tarjeta" id="subir">
             <h2>Sube un acta o una captura</h2>
             {investigando ? (
               <p className="sub">Cuando termine esta búsqueda podrás subir fotos o PDF y seguimos desde ahí.</p>
@@ -272,7 +340,7 @@ export default function Seguimiento({ id, familySearchDisponible }: { id: string
                 </label>
                 <div className="campo">
                   <label htmlFor="nota-doc">¿De quién es y dónde lo encontraste? <span className="opcional">(opcional)</span></label>
-                  <textarea id="nota-doc" name="nota" maxLength={2000} style={{ minHeight: 96 }} placeholder="Partida de bautizo de mi abuelo, FamilySearch" />
+                  <textarea ref={notaDoc} id="nota-doc" name="nota" maxLength={2000} style={{ minHeight: 96 }} placeholder="Partida de bautizo de mi abuelo, FamilySearch" />
                 </div>
                 {errorSubida && <p className="alerta" role="alert" style={{ marginTop: 0 }}>{errorSubida}</p>}
                 <div>

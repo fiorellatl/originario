@@ -69,14 +69,25 @@ async function correr(id: string, pedido: Pedido) {
   let registro = (await leerRegistro(id))!;
   const expediente = Expediente.desdeJSON(await leerExpediente(id));
   const documentos = await Promise.all((pedido.documentos ?? []).map(async (a) => documentoDesdeBytes(a.replace(/^\d+-/, ""), await leerArchivoDocumento(id, a))));
+  // La familia puede responder sobre el árbol mientras se investiga: esas
+  // respuestas se guardan aparte y no deben pisarse con la copia de este turno.
+  const guardar = async () => {
+    const actual = await leerRegistro(id).catch(() => undefined);
+    if (actual?.respuestas) registro.respuestas = actual.respuestas;
+    await guardarRegistro(registro);
+  };
   const anotar = async (texto: string) => {
     registro.avances.push({ t: new Date().toISOString(), texto });
     if (registro.avances.length > 200) registro.avances.splice(0, registro.avances.length - 200);
-    await guardarRegistro(registro);
+    await guardar();
   };
   const costoPrevio = registro.costoUSD;
   try {
-    await anotar(documentos.length ? `Leyendo ${documentos.length === 1 ? "el documento" : `${documentos.length} documentos`} que subiste.` : "Empecé a investigar.");
+    await anotar(
+      documentos.length
+        ? `Leyendo ${documentos.length === 1 ? "el documento" : `${documentos.length} documentos`} que subiste.`
+        : pedido.nota?.startsWith("Respuestas de la familia") ? "Revisando tus respuestas sobre el árbol." : "Empecé a investigar.",
+    );
     const r = await investigar(expediente, {
       modelo: CONFIG.modelo,
       presupuestoUSD: pedido.tipo === "documentos" ? CONFIG.presupuestoDocumentosUSD : CONFIG.presupuestoUSD,
@@ -88,7 +99,7 @@ async function correr(id: string, pedido: Pedido) {
         if (ev.tipo === "respuesta") {
           registro.costoUSD = costoPrevio + ev.totalUSD;
           await guardarExpediente(id, expediente.aJSON());
-          await guardarRegistro(registro);
+          await guardar();
         } else if (ev.tipo === "herramienta") {
           const t = avanceLegible(ev.nombre, ev.resultado, ev.error);
           if (t) await anotar(t);

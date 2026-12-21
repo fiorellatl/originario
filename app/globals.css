@@ -333,3 +333,22 @@ button.nodo:disabled { cursor: default; }
   .hallazgo-linea { flex-direction: column; gap: 6px; }
   .grupo-pasos ul { padding-left: 20px; }
 }
+
+/* Respuestas de la familia */
+.tu-respuesta { margin-top: var(--e4); padding: var(--e4); border-radius: var(--r-m); background: var(--superficie-suave); display: grid; gap: var(--e3); }
+.tu-respuesta .pregunta { font-weight: 700; }
+.botones-respuesta { display: flex; flex-wrap: wrap; gap: var(--e2); }
+.botones-respuesta .boton { min-height: 44px; padding: 8px 18px; font-size: 16px; }
+.botones-respuesta .boton.marcado { background: var(--tinta); color: var(--superficie); border-color: var(--tinta); }
+.tu-respuesta .alerta { margin-top: 0; }
+.nodo-familia { font-size: 12px; font-weight: 700; color: var(--acento-texto); }
+.nodo.negado { opacity: .6; border-style: dashed; }
+.aviso-respuestas { display: flex; align-items: center; justify-content: space-between; gap: var(--e4); flex-wrap: wrap; background: var(--miel); border-radius: var(--r-l); padding: var(--e4) var(--e5); margin-bottom: var(--e4); }
+.enlaces-paso { display: flex; flex-direction: column; gap: 2px; margin-top: 4px; }
+.enlaces-paso a { color: var(--acento-texto); font-weight: 700; display: inline-flex; gap: 6px; align-items: center; min-height: 36px; }
+.enlaces-paso a svg { flex: none; }
+@media (max-width: 767.98px) {
+  .botones-respuesta .boton { flex: 1 1 100%; justify-content: center; }
+  .aviso-respuestas { padding: var(--e4); }
+  .aviso-respuestas .boton { width: 100%; justify-content: center; white-space: normal; }
+}

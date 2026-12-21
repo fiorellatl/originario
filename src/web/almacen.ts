@@ -27,6 +27,17 @@ export interface Registro {
   documentos: string[];
   /** Turno de la investigación en curso: solo quien lo tiene puede correrla. */
   turno?: string;
+  /** Lo que la familia respondió sobre cada persona del árbol. */
+  respuestas?: RespuestaFamilia[];
+}
+
+export interface RespuestaFamilia {
+  personaId: string;
+  valor: "si" | "no";
+  nota?: string;
+  t: string;
+  /** Ya se usó en una búsqueda. */
+  enviada?: boolean;
 }
 
 interface Backend {

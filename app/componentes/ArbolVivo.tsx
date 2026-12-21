@@ -91,7 +91,7 @@ function Nodo({ c, investigando, elegido, onElegir }: { c: Casilla; investigando
   return (
     <button
       type="button"
-      className={`nodo rama-${p.rama}${elegido ? " elegido" : ""}`}
+      className={`nodo rama-${p.rama}${elegido ? " elegido" : ""}${p.respuesta?.valor === "no" ? " negado" : ""}`}
       aria-pressed={elegido}
       onClick={() => onElegir(p.id)}
       disabled={p.viva}
@@ -102,6 +102,7 @@ function Nodo({ c, investigando, elegido, onElegir }: { c: Casilla; investigando
         <span className="nodo-nombre">{p.nombre}</span>
         {datos && <span className="nodo-datos">{datos}</span>}
         {p.nivelVinculo && <span className={`nodo-nivel tono-${p.nivelVinculo}`}>{NIVEL_TEXTO[p.nivelVinculo]}</span>}
+        {p.respuesta && <span className="nodo-familia">{p.respuesta.valor === "si" ? "Lo confirmas tú" : "Dijiste que no"}</span>}
       </span>
     </button>
   );

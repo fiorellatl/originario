@@ -4,7 +4,7 @@ import { seTrataComoViva } from "../dominio/privacidad.js";
 import type { Afirmacion, DatosExpediente, Fuente, NivelEvidencia } from "../dominio/tipos.js";
 import { anioCorto, fechaLegible } from "../dossier/fechas-es.js";
 import { sigueActiva, type Registro } from "./almacen.js";
-import { busquedasSugeridas, type BusquedaSugerida } from "./enlaces.js";
+import { busquedasSugeridas, enlacesParaPaso, type BusquedaSugerida, type EnlacePaso } from "./enlaces.js";
 
 /** Un dato sobre una persona, en una frase para la familia. */
 export interface FuenteHallazgo {
@@ -40,6 +40,8 @@ export interface PersonaVista {
   /** Qué tan probado está el vínculo con su hijo o hija en el árbol. */
   nivelVinculo?: NivelEvidencia;
   hallazgos: Hallazgo[];
+  /** Lo que dijo la familia sobre esta persona. */
+  respuesta?: { valor: "si" | "no"; nota?: string; enviada: boolean };
 }
 
 export type TipoPaso = "familysearch" | "archivo" | "familia" | "otro";
@@ -56,7 +58,8 @@ export interface Vista {
   conteo: Record<NivelEvidencia, number>;
   hipotesis: { descripcion: string; confirmar?: string }[];
   contradicciones: { descripcion: string; explicacion?: string }[];
-  pasos: { tipo: TipoPaso; descripcion: string; detalle?: string; prioridad: string }[];
+  pasos: { tipo: TipoPaso; descripcion: string; detalle?: string; prioridad: string; enlaces: EnlacePaso[] }[];
+  respuestasNuevas: number;
   fuentes: { titulo: string; detalle?: string; tipo: string; url?: string }[];
   limites: string[];
   busquedas: BusquedaSugerida[];
@@ -136,7 +139,7 @@ function urlSegura(u?: string): string | undefined {
 
 function tipoPaso(tipo: string, texto: string): TipoPaso {
   if (tipo === "entrevista") return "familia";
-  if (/familysearch/i.test(texto)) return "familysearch";
+  if (tipo === "busqueda_manual" || /familysearch/i.test(texto)) return "familysearch";
   if (tipo === "consulta_archivo") return "archivo";
   return "otro";
 }
@@ -232,6 +235,10 @@ export function armarVista(r: Registro, datos: DatosExpediente): Vista {
         lugar: viva ? undefined : n.nacimiento?.lugar?.split(",")[0],
         nivelVinculo: vinculo.get(p.id),
         hallazgos: viva ? [] : hallazgosDe(p.id),
+        respuesta: (() => {
+          const x = r.respuestas?.find((y) => y.personaId === p.id);
+          return x ? { valor: x.valor, nota: x.nota, enviada: !!x.enviada } : undefined;
+        })(),
       };
     }),
     conteo,
@@ -251,7 +258,9 @@ export function armarVista(r: Registro, datos: DatosExpediente): Vista {
         descripcion: limpiarTexto(p.descripcion),
         detalle: p.detalle ? limpiarTexto(p.detalle) : undefined,
         prioridad: p.prioridad,
+        enlaces: enlacesParaPaso(`${p.descripcion} ${p.detalle ?? ""}`, datos),
       })),
+    respuestasNuevas: (r.respuestas ?? []).filter((x) => !x.enviada).length,
     fuentes: datos.fuentes
       .filter((f) => !f.reservada && f.categoria !== "testimonio")
       .slice(0, 40)

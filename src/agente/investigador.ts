@@ -1,6 +1,7 @@
 import Anthropic from "@anthropic-ai/sdk";
 import type { Expediente } from "../dominio/expediente.js";
 import { Contador } from "./costos.js";
+import { bloquesDeDocumentos, INSTRUCCIONES_DOCUMENTOS, type Documento } from "./documentos.js";
 import { definicionesHerramientas, ejecutarHerramienta, resumenExpediente } from "./herramientas.js";
 import { mensajeInicial, PROMPT_SISTEMA } from "./prompt.js";
 
@@ -21,6 +22,8 @@ export interface OpcionesInvestigacion {
   maxBusquedasWeb?: number;
   /** Información nueva que aporta la familia al empezar o continuar. */
   notaFamilia?: string;
+  /** Fotos o PDF de actas que aporta la familia. */
+  documentos?: Documento[];
   cliente?: Anthropic;
   /** Se llama después de cada respuesta, para guardar el expediente y mostrar avance. */
   alAvanzar?: (evento: EventoAvance) => void | Promise<void>;
@@ -53,8 +56,16 @@ export async function investigar(e: Expediente, opciones: OpcionesInvestigacion 
     { type: "web_fetch_20260318", name: "web_fetch", max_uses: 60 },
   ];
 
+  const docs = opciones.documentos ?? [];
+  const primerMensaje = mensajeInicial(resumenExpediente(e), opciones.notaFamilia);
   const mensajes: Anthropic.Beta.Messages.BetaMessageParam[] = [
-    { role: "user", content: mensajeInicial(resumenExpediente(e), opciones.notaFamilia) },
+    {
+      role: "user",
+      content:
+        docs.length === 0
+          ? primerMensaje
+          : [{ type: "text", text: primerMensaje }, ...bloquesDeDocumentos(docs), { type: "text", text: INSTRUCCIONES_DOCUMENTOS }],
+    },
   ];
   let avisoPresupuesto = false;
   let resumenFinal = "";

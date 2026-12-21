@@ -181,3 +181,49 @@ describe("nota de la familia", () => {
     expect(primero).toContain('"""\nEl abuelo se llamaba Tomás Antonio.\n"""');
   });
 });
+
+describe("documentos de la familia", () => {
+  it("una copia certificada con transcripción permite confirmar", async () => {
+    const e = expedienteDesdeDatosIniciales(ejemplo);
+    const f = await ejecutarHerramienta(e, "registrar_fuente", {
+      titulo: "Copia certificada del acta de nacimiento de Jorge Prado Salas",
+      categoria: "registro_civil",
+      formato: "copia_certificada",
+      institucion: "RENIEC",
+    });
+    const jorge = e.datos.personas.find((p) => p.nombres === "Jorge")!;
+    const r = await ejecutarHerramienta(e, "registrar_afirmacion", {
+      tipo: "nacimiento", sujeto_id: jorge.id, fecha: "3 MAR 1950", nivel: "CONFIRMADO", razonamiento: "acta",
+      citas: [{ fuente_id: f.contenido.split(": ")[1]!, transcripcion: "nació el tres de marzo de 1950" }],
+    });
+    expect(r.error).toBe(false);
+  });
+
+  it("se adjuntan como imagen o PDF en el primer mensaje", async () => {
+    const e = expedienteDesdeDatosIniciales(ejemplo);
+    let contenido: Array<{ type: string }> = [];
+    const cliente = {
+      beta: {
+        messages: {
+          stream: (params: { messages: Array<{ content: Array<{ type: string }> }> }) => {
+            if (contenido.length === 0) contenido = params.messages[0]!.content;
+            return { finalMessage: async () => ({ model: "claude-opus-5-5", stop_reason: "end_turn", usage: { input_tokens: 1, output_tokens: 1 }, content: [] }) };
+          },
+        },
+      },
+    } as unknown as Anthropic;
+    await investigar(e, {
+      cliente,
+      documentos: [
+        { nombre: "acta.jpg", tipo: "image/jpeg", base64: "AAAA" },
+        { nombre: "partida.pdf", tipo: "application/pdf", base64: "AAAA" },
+      ],
+    });
+    expect(contenido.map((b) => b.type)).toEqual(["text", "text", "image", "text", "document", "text"]);
+  });
+
+  it("rechaza formatos no admitidos", async () => {
+    const { leerDocumento } = await import("../src/agente/documentos.js");
+    await expect(leerDocumento("README.md")).rejects.toThrow(/formato no admitido/);
+  });
+});

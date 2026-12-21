@@ -8,7 +8,7 @@ Esta es la primera etapa: el núcleo del investigador, usable desde la terminal.
 
 - **El árbol se calcula, no se escribe.** El expediente guarda *afirmaciones* ("A es padre de B", "X nació en 1928 en Chiclayo"), cada una con sus citas. Solo las relaciones CONFIRMADO o MUY PROBABLE entran al árbol; el resto queda como pendiente o hipótesis.
 - **Las reglas de evidencia están en el código** (`src/dominio/evidencia.ts`), así el agente no puede exagerar la certeza:
-  - CONFIRMADO: documento original o su imagen, con transcripción literal.
+  - CONFIRMADO: documento original, su imagen o una copia certificada, con transcripción literal.
   - MUY PROBABLE: dos o más fuentes independientes que no sean árboles públicos ni testimonios.
   - POSIBLE: al menos una fuente.
   - NO VERIFICADO: testimonio o sin fuente.
@@ -37,6 +37,14 @@ La investigación guarda el expediente después de cada paso. Para continuar una
 ```bash
 npm run investigar -- datos/mi-familia.expediente.json --presupuesto 3
 ```
+
+Para pasarle información nueva de la familia o fotos y PDF de actas:
+
+```bash
+npm run investigar -- datos/mi-familia.expediente.json --nota-archivo datos/nota.txt --documento datos/acta-nacimiento.jpg
+```
+
+El agente transcribe cada documento, lo registra como fuente y, si es la imagen del original o una copia certificada, puede marcar como CONFIRMADO lo que el acta prueba.
 
 ## Pruebas
 

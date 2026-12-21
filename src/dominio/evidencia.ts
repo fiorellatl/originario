@@ -19,10 +19,11 @@ export function esFuenteSoloPista(f: Fuente): boolean {
   return f.categoria === "arbol_publico" || f.categoria === "testimonio";
 }
 
-/** Solo el documento original, o una imagen de él, permite confirmar. */
+/** Solo el documento original, su imagen o una copia certificada permiten confirmar. */
 export function esFuenteDirecta(f: Fuente): boolean {
   return (
-    !esFuenteSoloPista(f) && (f.formato === "original" || f.formato === "imagen_de_original")
+    !esFuenteSoloPista(f) &&
+    (f.formato === "original" || f.formato === "imagen_de_original" || f.formato === "copia_certificada")
   );
 }
 
@@ -44,7 +45,7 @@ export function nivelMaximoPermitido(
     (x) => esFuenteDirecta(x.fuente) && (x.cita.transcripcion ?? "").trim().length > 0,
   );
   if (directasConTranscripcion.length > 0) {
-    return { nivel: "CONFIRMADO", motivo: "cita un documento original con transcripción literal" };
+    return { nivel: "CONFIRMADO", motivo: "cita un documento original (o su imagen o copia certificada) con transcripción literal" };
   }
 
   const independientes = new Set(
@@ -61,7 +62,7 @@ export function nivelMaximoPermitido(
     return {
       nivel: "POSIBLE",
       motivo:
-        "para MUY_PROBABLE hacen falta dos fuentes independientes que no sean árboles públicos ni testimonios; para CONFIRMADO, un original o su imagen con transcripción literal",
+        "para MUY_PROBABLE hacen falta dos fuentes independientes que no sean árboles públicos ni testimonios; para CONFIRMADO, un original, su imagen o una copia certificada, con transcripción literal",
     };
   }
 

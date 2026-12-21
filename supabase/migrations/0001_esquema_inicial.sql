@@ -8,7 +8,7 @@ create type categoria_fuente as enum (
   'registro_civil', 'parroquial', 'notarial', 'censo', 'migratorio', 'militar', 'judicial',
   'periodico', 'documento_familiar', 'bibliografia', 'arbol_publico', 'testimonio', 'otro'
 );
-create type formato_fuente as enum ('original', 'imagen_de_original', 'transcripcion', 'indice', 'resumen', 'ficha_catalogo');
+create type formato_fuente as enum ('original', 'imagen_de_original', 'copia_certificada', 'transcripcion', 'indice', 'resumen', 'ficha_catalogo');
 create type tipo_afirmacion as enum (
   'nacimiento', 'bautismo', 'matrimonio', 'defuncion', 'sepultura', 'residencia', 'ocupacion',
   'migracion', 'padre_de', 'madre_de', 'conyuge_de', 'otro'

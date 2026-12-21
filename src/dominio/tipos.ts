@@ -34,11 +34,14 @@ export type CategoriaFuente = (typeof CATEGORIAS_FUENTE)[number];
 
 /**
  * Qué se vio realmente. Distingue el documento original de sus copias,
- * índices y fichas de catálogo: solo un original o su imagen confirma.
+ * índices y fichas de catálogo: solo un original, su imagen o una copia
+ * certificada por la institución confirman.
  */
 export const FORMATOS_FUENTE = [
   "original",
   "imagen_de_original",
+  /** Copia o extracto certificado por la institución que custodia el registro (RENIEC, municipalidad, parroquia). */
+  "copia_certificada",
   "transcripcion",
   "indice",
   "resumen",

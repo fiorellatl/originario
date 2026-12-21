@@ -5,6 +5,7 @@ import Anthropic from "@anthropic-ai/sdk";
 import { expedienteDesdeDatosIniciales } from "../dominio/entrada.js";
 import { Expediente } from "../dominio/expediente.js";
 import { investigar } from "../agente/investigador.js";
+import { leerDocumento } from "../agente/documentos.js";
 import { exportarGedcom } from "../export/gedcom.js";
 
 /**
@@ -16,9 +17,10 @@ import { exportarGedcom } from "../export/gedcom.js";
  * expediente de una investigación anterior, que se continúa.
  */
 
-const AYUDA = `Uso: npm run investigar -- <archivo.json> [--presupuesto USD] [--modelo ID] [--esfuerzo low|medium|high|xhigh|max] [--salida ruta] [--nota "texto"] [--nota-archivo ruta.txt]
+const AYUDA = `Uso: npm run investigar -- <archivo.json> [--presupuesto USD] [--modelo ID] [--esfuerzo low|medium|high|xhigh|max] [--salida ruta] [--nota "texto"] [--nota-archivo ruta.txt] [--documento acta.jpg ...]
 
---nota y --nota-archivo pasan información nueva de la familia (un testimonio) al continuar una investigación.`;
+--nota y --nota-archivo pasan información nueva de la familia (un testimonio) al continuar una investigación.
+--documento adjunta una foto o PDF de un acta (JPG, PNG, WEBP, GIF o PDF). Se puede repetir.`;
 
 async function main() {
   const { values, positionals } = parseArgs({
@@ -30,6 +32,7 @@ async function main() {
       salida: { type: "string" },
       nota: { type: "string" },
       "nota-archivo": { type: "string" },
+      documento: { type: "string", multiple: true },
       ayuda: { type: "boolean", short: "h" },
     },
   });
@@ -39,6 +42,7 @@ async function main() {
     process.exit(entrada ? 0 : 1);
   }
 
+  const documentos = await Promise.all((values.documento ?? []).map(leerDocumento));
   const notaFamilia = values["nota-archivo"] ? await readFile(values["nota-archivo"], "utf8") : values.nota;
   const texto = await readFile(entrada, "utf8");
   const json = JSON.parse(texto) as { version?: number };
@@ -58,6 +62,7 @@ async function main() {
       presupuestoUSD: Number(values.presupuesto),
       esfuerzo: values.esfuerzo as "high",
       notaFamilia,
+      documentos,
       alAvanzar: async (ev) => {
         if (ev.tipo === "respuesta") {
           console.log(`· paso ${ev.iteracion} (${ev.costoUSD.toFixed(3)} USD, total ${ev.totalUSD.toFixed(2)} USD)`);

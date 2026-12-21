@@ -8,3 +8,4 @@ datos/
 next-env.d.ts
 *.tsbuildinfo
 !.env.example
+.netlify

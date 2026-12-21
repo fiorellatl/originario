@@ -1,5 +1,7 @@
 import Formulario from "./componentes/Formulario";
 
+export const dynamic = "force-dynamic";
+
 export default function Inicio() {
   return (
     <>
@@ -12,7 +14,7 @@ export default function Inicio() {
         <div><strong>2. Investigamos</strong>Unos minutos buscando en fuentes abiertas de Perú y de otros países.</div>
         <div><strong>3. Ayúdanos a encontrar más</strong>Te damos búsquedas listas para FamilySearch; subes lo que encuentres y seguimos.</div>
       </div>
-      <Formulario />
+      <Formulario pideCodigo={Boolean(process.env.ORIGINARIO_CODIGO_ACCESO)} />
     </>
   );
 }

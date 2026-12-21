@@ -1,9 +1,9 @@
 import { cookies } from "next/headers";
 import { NextResponse } from "next/server";
 import { canjearCodigo } from "@/src/agente/familysearch";
-import { guardarRegistro, leerRegistro } from "@/src/web/almacen";
+import { leerRegistro, sigueActiva } from "@/src/web/almacen";
 import { configWeb, guardarSesion } from "@/src/web/familysearch-web";
-import { estaEnCurso, lanzarInvestigacion } from "@/src/web/trabajos";
+import { lanzar } from "@/src/web/trabajos";
 
 export const runtime = "nodejs";
 
@@ -23,10 +23,8 @@ export async function GET(req: Request) {
   if (!registro) return new Response("No encontramos esta investigación.", { status: 404 });
   const token = await canjearCodigo(config, code, verifier);
   await guardarSesion(id, token, config.entorno);
-  if (!estaEnCurso(id)) {
-    registro.estado = "investigando";
-    await guardarRegistro(registro);
-    lanzarInvestigacion(id, "La familia conectó su cuenta de FamilySearch: usa sus herramientas para cada antepasado.");
+  if (!(sigueActiva(registro) && registro.turno)) {
+    await lanzar(registro, { tipo: "inicial", nota: "La familia conectó su cuenta de FamilySearch: usa sus herramientas para cada antepasado." }, url.origin).catch(() => undefined);
   }
   return NextResponse.redirect(new URL(`/i/${id}`, url.origin));
 }

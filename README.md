@@ -59,7 +59,18 @@ npm run web                  # http://localhost:3000
 - **Dossier:** `/api/investigaciones/<id>/dossier`.
 - **FamilySearch:** con `FAMILYSEARCH_APP_KEY` aparece "Conectar mi cuenta de FamilySearch". Hay que registrar `<ORIGINARIO_URL>/api/familysearch/volver` como redirect URI.
 
-Por ahora los datos se guardan en `datos/web/` (fuera del repositorio). Para publicarla falta pasar ese almacenamiento a Supabase y desplegar.
+En tu PC los datos se guardan en `datos/web/` (fuera del repositorio).
+
+### En Netlify
+
+`netlify.toml` ya trae la configuración. En Netlify, la investigación corre en una función de fondo (`netlify/functions/investigar-fondo.mts`, hasta 15 minutos) y los datos van a Netlify Blobs. Variables de entorno, con alcance *Functions*:
+
+- `ANTHROPIC_API_KEY` (secreta)
+- `ORIGINARIO_ALMACEN=blobs`
+- `ORIGINARIO_MODELO`, `ORIGINARIO_PRESUPUESTO_USD`, `ORIGINARIO_MAX_ACTIVAS`
+- `ORIGINARIO_CODIGO_ACCESO`: mientras sea una prueba, solo quien tenga el código puede empezar una investigación.
+
+En Netlify cada envío de documentos pesa como máximo 4 MB.
 
 ## FamilySearch (API oficial)
 

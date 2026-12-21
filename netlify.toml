@@ -1,0 +1,7 @@
+[build]
+  command = "npm run web:build"
+  publish = ".next"
+
+[functions]
+  # La función de fondo importa el núcleo en TypeScript.
+  node_bundler = "esbuild"

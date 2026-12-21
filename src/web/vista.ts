@@ -2,7 +2,7 @@ import { construirArbol } from "../dominio/arbol.js";
 import { nombreCompleto } from "../dominio/expediente.js";
 import { seTrataComoViva } from "../dominio/privacidad.js";
 import type { DatosExpediente, NivelEvidencia } from "../dominio/tipos.js";
-import type { Registro } from "./almacen.js";
+import { sigueActiva, type Registro } from "./almacen.js";
 import { busquedasSugeridas, type BusquedaSugerida } from "./enlaces.js";
 
 /** Lo que la página de seguimiento puede mostrar. Nada de vivos salvo su nombre. */
@@ -42,10 +42,11 @@ export function armarVista(r: Registro, datos: DatosExpediente): Vista {
   return {
     id: r.id,
     titulo: datos.titulo,
-    estado: r.estado,
+    // Si una investigación lleva 20 minutos sin novedades, se cayó.
+    estado: r.estado === "investigando" && !sigueActiva(r) ? "error" : r.estado,
     avances: r.avances.slice(-40),
     resumen: r.estado === "listo" ? r.resumen : undefined,
-    error: r.estado === "error" ? "La investigación se detuvo. Puedes intentarlo de nuevo subiendo un documento." : undefined,
+    error: r.estado === "error" || (r.estado === "investigando" && !sigueActiva(r)) ? "La investigación se detuvo. Puedes intentarlo de nuevo subiendo un documento." : undefined,
     personas: arbol.nodos.map((n) => {
       const p = datos.personas.find((x) => x.id === n.personaId)!;
       const viva = vivos.has(p.id);

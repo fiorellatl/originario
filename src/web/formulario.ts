@@ -32,6 +32,7 @@ export const esquemaFormulario = z.object({
   recuerdos: texto(3000),
   consentimientoVivos: z.literal(true, { message: "Necesitamos tu permiso para usar datos de familiares vivos" }),
   consentimientoMetodo: z.literal(true, { message: "Confirma que entiendes cómo funciona la investigación" }),
+  codigoAcceso: z.string().max(100).optional(),
 });
 
 export type Formulario = z.infer<typeof esquemaFormulario>;

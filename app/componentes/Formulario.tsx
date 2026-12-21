@@ -14,7 +14,7 @@ const PARIENTES = [
 
 type Datos = Record<string, string>;
 
-export default function Formulario() {
+export default function Formulario({ pideCodigo = false }: { pideCodigo?: boolean }) {
   const router = useRouter();
   const [error, setError] = useState<string>();
   const [enviando, setEnviando] = useState(false);
@@ -39,6 +39,7 @@ export default function Formulario() {
       recuerdos: v("recuerdos"),
       consentimientoVivos: fd.get("consentimientoVivos") === "on",
       consentimientoMetodo: fd.get("consentimientoMetodo") === "on",
+      codigoAcceso: v("codigoAcceso"),
     };
     setEnviando(true);
     try {
@@ -111,6 +112,15 @@ export default function Formulario() {
             Entiendo que es una investigación automática: lo que no esté probado por documentos aparecerá como pista, no como hecho.
           </label>
         </div>
+        {pideCodigo && (
+          <div className="fila" style={{ gridTemplateColumns: "minmax(0, 18rem)" }}>
+            <label>
+              Código de acceso
+              <input name="codigoAcceso" autoComplete="off" required />
+              <small>Por ahora la web está en prueba: pide el código a quien te compartió el enlace.</small>
+            </label>
+          </div>
+        )}
       </fieldset>
 
       {error && <p className="error" role="alert">{error}</p>}

@@ -26,6 +26,13 @@ const TIPOS: Record<string, Documento["tipo"]> = {
 const MAX_IMAGEN_BYTES = 5 * 1024 * 1024;
 const MAX_PDF_BYTES = 30 * 1024 * 1024;
 
+/** Documento a partir de bytes ya cargados (p. ej. desde el almacén de la web). */
+export function documentoDesdeBytes(nombre: string, datos: Buffer): Documento {
+  const tipo = TIPOS[path.extname(nombre).toLowerCase()];
+  if (!tipo) throw new Error(`"${nombre}": formato no admitido. Usa JPG, PNG, WEBP, GIF o PDF.`);
+  return { nombre, tipo, base64: datos.toString("base64") };
+}
+
 export async function leerDocumento(ruta: string): Promise<Documento> {
   const ext = path.extname(ruta).toLowerCase();
   const tipo = TIPOS[ext];

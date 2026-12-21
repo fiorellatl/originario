@@ -77,3 +77,39 @@ describe("dossier: diseño", () => {
     expect(html).toContain("Padre");
   });
 });
+
+describe("lugares", () => {
+  it("reconoce países y ciudades", async () => {
+    const { paisDe, ciudadDe, compararLugares } = await import("../src/dossier/lugares.js");
+    expect(paisDe("Génova, Liguria, Italia")).toBe("Italia");
+    expect(paisDe("Chiclayo, Lambayeque")).toBe("Perú");
+    expect(paisDe("Huancayo")).toBe("Perú");
+    expect(paisDe("Springfield")).toBeUndefined();
+    expect(ciudadDe("Jr. Pachitea 341, Huancayo, Junín, Perú")).toBe("Huancayo");
+    expect(compararLugares("Génova, Italia", "Lima, Perú")).toBe("entre_paises");
+    expect(compararLugares("Huancayo, Junín, Perú", "Lima, Perú")).toBe("interno");
+    expect(compararLugares("Lima, Perú", "Lima, Lima, Perú")).toBeUndefined();
+  });
+
+  it("muestra el capítulo de orígenes y la ascendencia extranjera sin lugares de vivos", () => {
+    const e = new Expediente({ titulo: "Prueba" });
+    const hija = e.agregarPersona({ nombres: "Ana", apellidoPaterno: "Rossi", viva: true, sexo: "F" });
+    const padre = e.agregarPersona({ nombres: "Juan", apellidoPaterno: "Rossi", viva: false, sexo: "M" });
+    const abuelo = e.agregarPersona({ nombres: "Giovanni", apellidoPaterno: "Rossi", viva: false, sexo: "M" });
+    e.datos.raizId = hija.id;
+    const f = e.agregarFuente({ titulo: "Testimonio", categoria: "testimonio", formato: "resumen", fechaConsulta: "2026-12-21" });
+    const cita = [{ fuenteId: f.id }];
+    const af = (x: Parameters<typeof e.agregarAfirmacion>[0]) => e.agregarAfirmacion(x);
+    af({ tipo: "padre_de", sujetoId: padre.id, objetoId: hija.id, nivel: "NO_VERIFICADO", razonamiento: "t", citas: cita, origen: "usuario" });
+    af({ tipo: "padre_de", sujetoId: abuelo.id, objetoId: padre.id, nivel: "NO_VERIFICADO", razonamiento: "t", citas: cita, origen: "usuario" });
+    af({ tipo: "nacimiento", sujetoId: hija.id, lugar: "Barrio Privado, Cusco, Perú", nivel: "NO_VERIFICADO", razonamiento: "t", citas: cita, origen: "usuario" });
+    af({ tipo: "nacimiento", sujetoId: padre.id, lugar: "Lima, Perú", nivel: "NO_VERIFICADO", razonamiento: "t", citas: cita, origen: "usuario" });
+    af({ tipo: "nacimiento", sujetoId: abuelo.id, lugar: "Génova, Liguria, Italia", nivel: "NO_VERIFICADO", razonamiento: "t", citas: cita, origen: "usuario" });
+    const html = generarDossier(e.datos);
+    expect(html).toContain("De dónde venimos");
+    expect(html).toContain("Génova, Italia");
+    expect(html).toContain("Ascendencia de otros países");
+    expect(html).toContain("no basta");
+    expect(html).not.toContain("Barrio Privado");
+  });
+});

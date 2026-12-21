@@ -1,7 +1,7 @@
 {
   "version": 1,
   "titulo": "Familia Prado Ruiz (ejemplo ficticio)",
-  "raizId": "per_f9d09bfd",
+  "raizId": "per_677c947c",
   "personas": [
     {
       "nombres": "Lucía",
@@ -10,7 +10,7 @@
       "sexo": "F",
       "viva": true,
       "variantes": [],
-      "id": "per_f9d09bfd"
+      "id": "per_677c947c"
     },
     {
       "nombres": "Jorge",
@@ -19,7 +19,7 @@
       "sexo": "M",
       "viva": false,
       "variantes": [],
-      "id": "per_6395838b"
+      "id": "per_26b9c5a0"
     },
     {
       "nombres": "Elena",
@@ -28,7 +28,7 @@
       "sexo": "F",
       "viva": true,
       "variantes": [],
-      "id": "per_825f3a5c"
+      "id": "per_daaaa80b"
     },
     {
       "nombres": "Tomás",
@@ -37,7 +37,7 @@
       "sexo": "M",
       "viva": false,
       "variantes": [],
-      "id": "per_40fcd398"
+      "id": "per_ff03b1c1"
     },
     {
       "nombres": "Rosa",
@@ -46,7 +46,7 @@
       "sexo": "F",
       "viva": false,
       "variantes": [],
-      "id": "per_ad80b9ad"
+      "id": "per_cc3769dd"
     },
     {
       "nombres": "Manuel",
@@ -54,7 +54,7 @@
       "sexo": "M",
       "viva": false,
       "variantes": [],
-      "id": "per_a209ef54"
+      "id": "per_c2ca190c"
     },
     {
       "nombres": "Carmen",
@@ -63,7 +63,7 @@
       "sexo": "F",
       "viva": false,
       "variantes": [],
-      "id": "per_3a922518"
+      "id": "per_ef0a4d8c"
     },
     {
       "nombres": "Anselmo",
@@ -71,7 +71,7 @@
       "sexo": "M",
       "viva": false,
       "variantes": [],
-      "id": "per_0db21ae8"
+      "id": "per_2f1cfd3b"
     },
     {
       "nombres": "Raúl",
@@ -80,7 +80,7 @@
       "sexo": "M",
       "viva": false,
       "variantes": [],
-      "id": "per_990fcb63"
+      "id": "per_7a2e8343"
     },
     {
       "nombres": "Josefa",
@@ -89,7 +89,7 @@
       "sexo": "F",
       "viva": false,
       "variantes": [],
-      "id": "per_c6bf9dc0"
+      "id": "per_7b64a7d3"
     },
     {
       "nombres": "Ignacio",
@@ -98,7 +98,7 @@
       "sexo": "M",
       "viva": false,
       "variantes": [],
-      "id": "per_09493825"
+      "id": "per_46cab5e6"
     },
     {
       "nombres": "Dolores",
@@ -106,7 +106,7 @@
       "sexo": "F",
       "viva": false,
       "variantes": [],
-      "id": "per_bd02851c"
+      "id": "per_48db0a66"
     },
     {
       "nombres": "Benito",
@@ -114,7 +114,7 @@
       "sexo": "M",
       "viva": false,
       "variantes": [],
-      "id": "per_5a97329e"
+      "id": "per_b9c66483"
     },
     {
       "nombres": "Eusebio",
@@ -122,7 +122,7 @@
       "sexo": "M",
       "viva": false,
       "variantes": [],
-      "id": "per_669e8151"
+      "id": "per_60d49b95"
     }
   ],
   "fuentes": [
@@ -131,7 +131,7 @@
       "categoria": "testimonio",
       "formato": "resumen",
       "fechaConsulta": "2026-12-21",
-      "id": "fue_7a82459e"
+      "id": "fue_9ff8fde8"
     },
     {
       "titulo": "Partida de nacimiento de Jorge Prado Salas",
@@ -143,7 +143,7 @@
       "fechaDocumento": "10 MAR 1950",
       "fechaConsulta": "2026-12-21",
       "signatura": "Libro 12, folio 40, acta 233",
-      "id": "fue_7a0f75ee"
+      "id": "fue_e4bea80f"
     },
     {
       "titulo": "Libro de bautismos de la parroquia de San Pedro",
@@ -156,7 +156,7 @@
       "fechaConsulta": "2026-12-21",
       "signatura": "Libro 34, f. 112v",
       "url": "https://www.familysearch.org/ark:/ejemplo",
-      "id": "fue_7117edb7"
+      "id": "fue_95874eb4"
     },
     {
       "titulo": "Índice de matrimonios de La Libertad",
@@ -164,7 +164,7 @@
       "formato": "indice",
       "fechaConsulta": "2026-12-21",
       "url": "https://example.org/indice",
-      "id": "fue_c19d6ea7"
+      "id": "fue_320faccf"
     },
     {
       "titulo": "Padrón electoral de 1956",
@@ -172,7 +172,7 @@
       "formato": "transcripcion",
       "fechaConsulta": "2026-12-21",
       "institucion": "Jurado Nacional de Elecciones",
-      "id": "fue_543f318c"
+      "id": "fue_a883efc2"
     },
     {
       "titulo": "Árbol público en Geneanet",
@@ -180,7 +180,7 @@
       "formato": "resumen",
       "fechaConsulta": "2026-12-21",
       "url": "https://gw.geneanet.org/ejemplo",
-      "id": "fue_22808949"
+      "id": "fue_c4ad65a3"
     },
     {
       "titulo": "Aviso notarial de sucesión",
@@ -188,383 +188,432 @@
       "formato": "resumen",
       "fechaConsulta": "2026-12-21",
       "reservada": true,
-      "id": "fue_a9b8f8ec"
+      "id": "fue_4970f448"
     }
   ],
   "afirmaciones": [
     {
       "tipo": "padre_de",
-      "sujetoId": "per_6395838b",
-      "objetoId": "per_f9d09bfd",
+      "sujetoId": "per_26b9c5a0",
+      "objetoId": "per_677c947c",
       "nivel": "NO_VERIFICADO",
       "razonamiento": "Testimonio de la propia Lucía.",
       "citas": [
         {
-          "fuenteId": "fue_7a82459e"
+          "fuenteId": "fue_9ff8fde8"
         }
       ],
       "origen": "usuario",
-      "id": "afi_84c598e3"
+      "id": "afi_128a09d9"
     },
     {
       "tipo": "madre_de",
-      "sujetoId": "per_825f3a5c",
-      "objetoId": "per_f9d09bfd",
+      "sujetoId": "per_daaaa80b",
+      "objetoId": "per_677c947c",
       "nivel": "NO_VERIFICADO",
       "razonamiento": "Lo cuenta la familia.",
       "citas": [
         {
-          "fuenteId": "fue_7a82459e"
+          "fuenteId": "fue_9ff8fde8"
         }
       ],
       "origen": "usuario",
-      "id": "afi_87a16312"
+      "id": "afi_95cde2c0"
     },
     {
       "tipo": "nacimiento",
-      "sujetoId": "per_6395838b",
+      "sujetoId": "per_26b9c5a0",
       "fecha": "3 MAR 1950",
       "lugar": "Trujillo, La Libertad, Perú",
       "nivel": "CONFIRMADO",
       "razonamiento": "Partida de nacimiento original, leída y transcrita.",
       "citas": [
         {
-          "fuenteId": "fue_7a0f75ee",
+          "fuenteId": "fue_e4bea80f",
           "transcripcion": "…nació el tres de marzo de mil novecientos cincuenta…",
           "ubicacion": "acta 233"
         }
       ],
       "origen": "agente",
-      "id": "afi_6a750723"
+      "id": "afi_6b48ffec"
     },
     {
       "tipo": "padre_de",
-      "sujetoId": "per_40fcd398",
-      "objetoId": "per_6395838b",
+      "sujetoId": "per_ff03b1c1",
+      "objetoId": "per_26b9c5a0",
       "nivel": "CONFIRMADO",
       "razonamiento": "La partida nombra al padre.",
       "citas": [
         {
-          "fuenteId": "fue_7a0f75ee",
+          "fuenteId": "fue_e4bea80f",
           "transcripcion": "…hijo legítimo de don Tomás Prado Vega…"
         }
       ],
       "origen": "agente",
-      "id": "afi_79774bd4"
+      "id": "afi_623ebb20"
     },
     {
       "tipo": "madre_de",
-      "sujetoId": "per_ad80b9ad",
-      "objetoId": "per_6395838b",
+      "sujetoId": "per_cc3769dd",
+      "objetoId": "per_26b9c5a0",
       "nivel": "CONFIRMADO",
       "razonamiento": "La partida nombra a la madre.",
       "citas": [
         {
-          "fuenteId": "fue_7a0f75ee",
+          "fuenteId": "fue_e4bea80f",
           "transcripcion": "…y de doña Rosa Salas Ibáñez…"
         }
       ],
       "origen": "agente",
-      "id": "afi_d0cb32f4"
+      "id": "afi_c192ae01"
     },
     {
       "tipo": "defuncion",
-      "sujetoId": "per_6395838b",
+      "sujetoId": "per_26b9c5a0",
       "fecha": "2019",
       "lugar": "Lima, Perú",
       "nivel": "NO_VERIFICADO",
       "razonamiento": "Testimonio.",
       "citas": [
         {
-          "fuenteId": "fue_7a82459e"
+          "fuenteId": "fue_9ff8fde8"
         }
       ],
       "origen": "usuario",
-      "id": "afi_cf8d6d4f"
+      "id": "afi_b708f2b9"
     },
     {
       "tipo": "bautismo",
-      "sujetoId": "per_40fcd398",
+      "sujetoId": "per_ff03b1c1",
       "fecha": "BET 1920 AND 1921",
       "lugar": "Cajamarca, Perú",
       "nivel": "POSIBLE",
       "razonamiento": "Un Tomás Prado bautizado en San Pedro; la edad encaja, pero no hay más datos que lo identifiquen.",
       "citas": [
         {
-          "fuenteId": "fue_7117edb7",
+          "fuenteId": "fue_95874eb4",
           "ubicacion": "f. 112v"
         }
       ],
       "origen": "agente",
-      "id": "afi_26693607"
+      "id": "afi_9feb6424"
     },
     {
       "tipo": "padre_de",
-      "sujetoId": "per_0db21ae8",
-      "objetoId": "per_40fcd398",
+      "sujetoId": "per_2f1cfd3b",
+      "objetoId": "per_ff03b1c1",
       "nivel": "POSIBLE",
       "razonamiento": "El bautismo posible nombra a un Anselmo Prado como padre.",
       "citas": [
         {
-          "fuenteId": "fue_7117edb7"
+          "fuenteId": "fue_95874eb4"
         }
       ],
       "origen": "agente",
-      "id": "afi_80e413d6"
+      "id": "afi_3c819936"
     },
     {
       "tipo": "conyuge_de",
-      "sujetoId": "per_40fcd398",
-      "objetoId": "per_ad80b9ad",
+      "sujetoId": "per_ff03b1c1",
+      "objetoId": "per_cc3769dd",
       "fecha": "ABT 1947",
       "lugar": "Trujillo, Perú",
       "nivel": "MUY_PROBABLE",
       "razonamiento": "Índice de matrimonios y padrón coinciden en nombres y lugar.",
       "citas": [
         {
-          "fuenteId": "fue_c19d6ea7"
+          "fuenteId": "fue_320faccf"
         },
         {
-          "fuenteId": "fue_543f318c"
+          "fuenteId": "fue_a883efc2"
         }
       ],
       "origen": "agente",
-      "id": "afi_55515199"
+      "id": "afi_9968d695"
     },
     {
       "tipo": "ocupacion",
-      "sujetoId": "per_40fcd398",
+      "sujetoId": "per_ff03b1c1",
       "valor": "Maestro de escuela",
       "fecha": "1956",
       "nivel": "POSIBLE",
       "razonamiento": "Padrón electoral.",
       "citas": [
         {
-          "fuenteId": "fue_543f318c"
+          "fuenteId": "fue_a883efc2"
         }
       ],
       "origen": "agente",
-      "id": "afi_9a0360d3"
+      "id": "afi_249990e8"
     },
     {
       "tipo": "nacimiento",
-      "sujetoId": "per_ad80b9ad",
+      "sujetoId": "per_cc3769dd",
       "fecha": "ABT 1925",
       "lugar": "Huamachuco, La Libertad, Perú",
       "nivel": "NO_VERIFICADO",
       "razonamiento": "Testimonio y árbol público.",
       "citas": [
         {
-          "fuenteId": "fue_7a82459e"
+          "fuenteId": "fue_9ff8fde8"
         },
         {
-          "fuenteId": "fue_22808949"
+          "fuenteId": "fue_c4ad65a3"
         }
       ],
       "origen": "agente",
-      "id": "afi_f1ea50e2"
+      "id": "afi_fd3d6d86"
     },
     {
       "tipo": "nacimiento",
-      "sujetoId": "per_a209ef54",
+      "sujetoId": "per_c2ca190c",
       "fecha": "1930",
       "lugar": "Arequipa, Perú",
       "nivel": "CONTRADICHO",
       "razonamiento": "El árbol público dice 1930.",
       "citas": [
         {
-          "fuenteId": "fue_22808949"
+          "fuenteId": "fue_c4ad65a3"
         }
       ],
       "origen": "agente",
-      "id": "afi_efcfcfc5"
+      "id": "afi_ed825bde"
     },
     {
       "tipo": "nacimiento",
-      "sujetoId": "per_a209ef54",
+      "sujetoId": "per_c2ca190c",
       "fecha": "1934",
       "lugar": "Arequipa, Perú",
       "nivel": "NO_VERIFICADO",
       "razonamiento": "La familia recuerda 1934.",
       "citas": [
         {
-          "fuenteId": "fue_7a82459e"
+          "fuenteId": "fue_9ff8fde8"
         }
       ],
       "origen": "usuario",
-      "id": "afi_635c3a5d"
+      "id": "afi_415adf13"
     },
     {
       "tipo": "padre_de",
-      "sujetoId": "per_a209ef54",
-      "objetoId": "per_825f3a5c",
+      "sujetoId": "per_c2ca190c",
+      "objetoId": "per_daaaa80b",
       "nivel": "NO_VERIFICADO",
       "razonamiento": "Lo cuenta la familia.",
       "citas": [
         {
-          "fuenteId": "fue_7a82459e"
+          "fuenteId": "fue_9ff8fde8"
         }
       ],
       "origen": "usuario",
-      "id": "afi_3ceae59e"
+      "id": "afi_86a8c5b6"
     },
     {
       "tipo": "madre_de",
-      "sujetoId": "per_3a922518",
-      "objetoId": "per_825f3a5c",
+      "sujetoId": "per_ef0a4d8c",
+      "objetoId": "per_daaaa80b",
       "nivel": "NO_VERIFICADO",
       "razonamiento": "Lo cuenta la familia.",
       "citas": [
         {
-          "fuenteId": "fue_7a82459e"
+          "fuenteId": "fue_9ff8fde8"
         }
       ],
       "origen": "usuario",
-      "id": "afi_3a55f246"
+      "id": "afi_b929db29"
     },
     {
       "tipo": "padre_de",
-      "sujetoId": "per_40fcd398",
-      "objetoId": "per_990fcb63",
+      "sujetoId": "per_ff03b1c1",
+      "objetoId": "per_7a2e8343",
       "nivel": "NO_VERIFICADO",
       "razonamiento": "Lo cuenta la familia.",
       "citas": [
         {
-          "fuenteId": "fue_7a82459e"
+          "fuenteId": "fue_9ff8fde8"
         }
       ],
       "origen": "usuario",
-      "id": "afi_4428cc2c"
+      "id": "afi_5e5e49ce"
     },
     {
       "tipo": "madre_de",
-      "sujetoId": "per_c6bf9dc0",
-      "objetoId": "per_40fcd398",
+      "sujetoId": "per_7b64a7d3",
+      "objetoId": "per_ff03b1c1",
       "nivel": "POSIBLE",
       "razonamiento": "El bautismo posible nombra a Josefa Vega como madre.",
       "citas": [
         {
-          "fuenteId": "fue_7117edb7"
+          "fuenteId": "fue_95874eb4"
         }
       ],
       "origen": "agente",
-      "id": "afi_0f58e6d5"
+      "id": "afi_b9a18757"
     },
     {
       "tipo": "padre_de",
-      "sujetoId": "per_09493825",
-      "objetoId": "per_ad80b9ad",
+      "sujetoId": "per_46cab5e6",
+      "objetoId": "per_cc3769dd",
       "nivel": "MUY_PROBABLE",
       "razonamiento": "Índice y padrón coinciden.",
       "citas": [
         {
-          "fuenteId": "fue_c19d6ea7"
+          "fuenteId": "fue_320faccf"
         },
         {
-          "fuenteId": "fue_543f318c"
+          "fuenteId": "fue_a883efc2"
         }
       ],
       "origen": "agente",
-      "id": "afi_08b57e2d"
+      "id": "afi_d545d6db"
     },
     {
       "tipo": "madre_de",
-      "sujetoId": "per_bd02851c",
-      "objetoId": "per_ad80b9ad",
+      "sujetoId": "per_48db0a66",
+      "objetoId": "per_cc3769dd",
       "nivel": "NO_VERIFICADO",
       "razonamiento": "Lo cuenta la familia.",
       "citas": [
         {
-          "fuenteId": "fue_7a82459e"
+          "fuenteId": "fue_9ff8fde8"
         }
       ],
       "origen": "usuario",
-      "id": "afi_3b6d852b"
+      "id": "afi_1b9f9a2c"
     },
     {
       "tipo": "padre_de",
-      "sujetoId": "per_5a97329e",
-      "objetoId": "per_3a922518",
+      "sujetoId": "per_b9c66483",
+      "objetoId": "per_ef0a4d8c",
       "nivel": "NO_VERIFICADO",
       "razonamiento": "Lo cuenta la familia.",
       "citas": [
         {
-          "fuenteId": "fue_7a82459e"
+          "fuenteId": "fue_9ff8fde8"
         }
       ],
       "origen": "usuario",
-      "id": "afi_d110850f"
+      "id": "afi_a9b0c69b"
     },
     {
       "tipo": "padre_de",
-      "sujetoId": "per_669e8151",
-      "objetoId": "per_0db21ae8",
+      "sujetoId": "per_60d49b95",
+      "objetoId": "per_2f1cfd3b",
       "nivel": "POSIBLE",
       "razonamiento": "Árbol público y bautismo.",
       "citas": [
         {
-          "fuenteId": "fue_7117edb7"
+          "fuenteId": "fue_95874eb4"
         },
         {
-          "fuenteId": "fue_22808949"
+          "fuenteId": "fue_c4ad65a3"
         }
       ],
       "origen": "agente",
-      "id": "afi_422cf652"
+      "id": "afi_39b127d1"
     },
     {
       "tipo": "nacimiento",
-      "sujetoId": "per_09493825",
+      "sujetoId": "per_60d49b95",
+      "fecha": "ABT 1862",
+      "lugar": "Génova, Liguria, Italia",
+      "nivel": "POSIBLE",
+      "razonamiento": "El árbol público lo da como genovés y el padrón lo llama 'natural de Italia'.",
+      "citas": [
+        {
+          "fuenteId": "fue_c4ad65a3"
+        },
+        {
+          "fuenteId": "fue_a883efc2"
+        }
+      ],
+      "origen": "agente",
+      "id": "afi_0241f699"
+    },
+    {
+      "tipo": "migracion",
+      "sujetoId": "per_60d49b95",
+      "fecha": "ABT 1885",
+      "lugar": "Callao, Perú",
+      "valor": "desde Génova",
+      "nivel": "NO_VERIFICADO",
+      "razonamiento": "Lo cuenta la familia.",
+      "citas": [
+        {
+          "fuenteId": "fue_9ff8fde8"
+        }
+      ],
+      "origen": "usuario",
+      "id": "afi_a6791284"
+    },
+    {
+      "tipo": "nacimiento",
+      "sujetoId": "per_2f1cfd3b",
+      "fecha": "ABT 1890",
+      "lugar": "Cajamarca, Perú",
+      "nivel": "POSIBLE",
+      "razonamiento": "Bautismo de su hijo lo da como vecino de Cajamarca.",
+      "citas": [
+        {
+          "fuenteId": "fue_95874eb4"
+        }
+      ],
+      "origen": "agente",
+      "id": "afi_d868acb7"
+    },
+    {
+      "tipo": "nacimiento",
+      "sujetoId": "per_46cab5e6",
       "fecha": "ABT 1895",
       "lugar": "Huamachuco, Perú",
       "nivel": "POSIBLE",
       "razonamiento": "Padrón.",
       "citas": [
         {
-          "fuenteId": "fue_543f318c"
+          "fuenteId": "fue_a883efc2"
         }
       ],
       "origen": "agente",
-      "id": "afi_0ac90bea"
+      "id": "afi_f7220a45"
     },
     {
       "tipo": "residencia",
-      "sujetoId": "per_40fcd398",
+      "sujetoId": "per_ff03b1c1",
       "lugar": "Jr. Ejemplo 123, Trujillo",
       "fecha": "2020",
       "nivel": "POSIBLE",
       "razonamiento": "Aviso notarial.",
       "citas": [
         {
-          "fuenteId": "fue_a9b8f8ec"
+          "fuenteId": "fue_4970f448"
         }
       ],
       "origen": "agente",
-      "id": "afi_baa06634"
+      "id": "afi_3f4cdf4d"
     }
   ],
   "hipotesis": [
     {
       "descripcion": "Anselmo Prado, padre del Tomás bautizado en 1921, sería el bisabuelo de Lucía.",
       "personasIds": [
-        "per_0db21ae8",
-        "per_40fcd398"
+        "per_2f1cfd3b",
+        "per_ff03b1c1"
       ],
       "evidenciaParaConfirmar": "Partida de matrimonio de Tomás con los nombres de sus padres.",
       "evidenciaParaDescartar": "Otro Tomás Prado de la misma edad en Cajamarca.",
       "estado": "abierta",
-      "id": "hip_c28b709d"
+      "id": "hip_cfb458cd"
     }
   ],
   "contradicciones": [
     {
       "afirmacionesIds": [
-        "afi_efcfcfc5",
-        "afi_635c3a5d"
+        "afi_ed825bde",
+        "afi_415adf13"
       ],
       "descripcion": "El año de nacimiento de Manuel Ruiz difiere: 1930 según un árbol público, 1934 según la familia.",
       "explicacionPosible": "Confusión con un hermano mayor.",
-      "id": "con_711f20b4"
+      "id": "con_f82384cd"
     }
   ],
   "pendientes": [
@@ -573,19 +622,19 @@
       "descripcion": "Pedir la partida de matrimonio de Tomás y Rosa",
       "detalle": "Municipalidad de Trujillo, c. 1947.",
       "prioridad": "alta",
-      "id": "pen_601a1381"
+      "id": "pen_64c69519"
     },
     {
       "tipo": "entrevista",
       "descripcion": "Preguntar a Elena por los padres de Manuel Ruiz",
       "prioridad": "media",
-      "id": "pen_a8c1cefb"
+      "id": "pen_256defe6"
     },
     {
       "tipo": "busqueda_agente",
       "descripcion": "Buscar más en FamilySearch",
       "prioridad": "baja",
-      "id": "pen_406def59"
+      "id": "pen_351285b9"
     }
   ],
   "limites": [

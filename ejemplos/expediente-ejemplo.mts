@@ -65,6 +65,9 @@ A({ tipo: "padre_de", sujetoId: ignacio.id, objetoId: rosa.id, nivel: "MUY_PROBA
 dicho(dolores.id, rosa.id, "madre_de");
 dicho(benito.id, carmen.id, "padre_de");
 A({ tipo: "padre_de", sujetoId: eusebio.id, objetoId: anselmo.id, nivel: "POSIBLE", razonamiento: "Árbol público y bautismo.", citas: [{ fuenteId: bautismo.id }, { fuenteId: arbolPub.id }], origen: "agente" });
+A({ tipo: "nacimiento", sujetoId: eusebio.id, fecha: "ABT 1862", lugar: "Génova, Liguria, Italia", nivel: "POSIBLE", razonamiento: "El árbol público lo da como genovés y el padrón lo llama 'natural de Italia'.", citas: [{ fuenteId: arbolPub.id }, { fuenteId: censo.id }], origen: "agente" });
+A({ tipo: "migracion", sujetoId: eusebio.id, fecha: "ABT 1885", lugar: "Callao, Perú", valor: "desde Génova", nivel: "NO_VERIFICADO", razonamiento: "Lo cuenta la familia.", citas: [{ fuenteId: testimonio.id }], origen: "usuario" });
+A({ tipo: "nacimiento", sujetoId: anselmo.id, fecha: "ABT 1890", lugar: "Cajamarca, Perú", nivel: "POSIBLE", razonamiento: "Bautismo de su hijo lo da como vecino de Cajamarca.", citas: [{ fuenteId: bautismo.id }], origen: "agente" });
 A({ tipo: "nacimiento", sujetoId: ignacio.id, fecha: "ABT 1895", lugar: "Huamachuco, Perú", nivel: "POSIBLE", razonamiento: "Padrón.", citas: [{ fuenteId: censo.id }], origen: "agente" });
 A({ tipo: "residencia", sujetoId: tomas.id, lugar: "Jr. Ejemplo 123, Trujillo", fecha: "2020", nivel: "POSIBLE", razonamiento: "Aviso notarial.", citas: [{ fuenteId: notarial.id }], origen: "agente" });
 

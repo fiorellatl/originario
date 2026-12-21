@@ -5,6 +5,7 @@ import { anioAproximado } from "../dominio/fechas.js";
 import { seTrataComoViva } from "../dominio/privacidad.js";
 import type { Afirmacion, DatosExpediente, Fuente, NivelEvidencia, Persona } from "../dominio/tipos.js";
 import { anioCorto, fechaLegible } from "./fechas-es.js";
+import { ciudadDe, compararLugares, lugarBreve, paisDe } from "./lugares.js";
 
 /**
  * Dossier familiar: un HTML autocontenido, diseñado para imprimirse o
@@ -351,7 +352,8 @@ function pedigriSVG(c: Contexto, nodos: NodoArbol[], sosa: Map<string, number>):
     }
     const persona = c.datos.personas.find((p) => p.id === id)!;
     const nombre = nombreVisible(c, persona);
-    const vida = aniosDeVida(c, nodo, persona);
+    const lugarN = g <= 3 ? ciudadDe(lugarNacimiento(c, nodo)?.lugar) : undefined;
+    const vida = [aniosDeVida(c, nodo, persona), lugarN].filter(Boolean).join(" · ");
     const h = cajaH(g);
     const tam = g >= 4 ? 10.5 : g === 3 ? 12 : 14;
     const rama = ramaDe(n);
@@ -402,7 +404,7 @@ function fraseEvento(c: Contexto, a: Afirmacion): string {
   const verbo = (FRASE[a.tipo] ?? a.tipo).replace("/a", sexo === "F" ? "a" : sexo === "M" ? "o" : "o/a");
   const partes = [verbo];
   if (fecha) partes.push(/^\d{3,4}$/.test(fecha) ? `en ${fecha}` : /^\d/.test(fecha) ? `el ${fecha}` : fecha);
-  if (a.lugar) partes.push(`en ${a.lugar}`);
+  if (a.lugar) partes.push(a.tipo === "migracion" ? `a ${a.lugar}` : `en ${a.lugar}`);
   if (a.valor && a.tipo !== "nacimiento") partes.push(`(${a.valor})`);
   return esc(partes.join(" "));
 }
@@ -434,7 +436,8 @@ function ficha(c: Contexto, p: Persona, nodo: NodoArbol | undefined, numero: num
   const nombre = esc(nombreVisible(c, p));
   const rama = numero ? ramaDe(numero) : -1;
   const etiqueta = numero && numero > 1 ? parentesco(numero) : numero === 1 ? "Quien recibe este dossier" : "";
-  const vida = aniosDeVida(c, nodo, p);
+  const lugarN = lugarNacimiento(c, nodo);
+  const vida = [aniosDeVida(c, nodo, p), lugarBreve(lugarN?.lugar)].filter(Boolean).join(" · ");
   const cabecera = `<div class="ficha-cab">${medallon(p, rama)}<div>
   ${etiqueta ? `<p class="ficha-gen">${esc(etiqueta)}</p>` : ""}
   <h3>${nombre}</h3>
@@ -463,6 +466,115 @@ ${variantes.length ? `<p class="variantes">También escrito: ${variantes.map(esc
 ${filas.length ? `<table class="datos">${filas.join("\n")}</table>` : '<p class="vacio">Aún no hay datos documentados: es una de las próximas búsquedas.</p>'}
 ${p.notas ? `<p class="notas">${esc(p.notas).replace(/\n/g, "<br>")}</p>` : ""}
 </article>`;
+}
+
+
+/* ---------- Lugares ---------- */
+
+interface LugarNacimiento {
+  lugar: string;
+  nivel: NivelEvidencia;
+  esBautismo: boolean;
+}
+
+/** Lugar de nacimiento (o de bautismo) visible de una persona fallecida. */
+function lugarNacimiento(c: Contexto, n: NodoArbol | undefined): LugarNacimiento | undefined {
+  if (!n?.nacimiento?.lugar || c.privadas.has(n.personaId)) return undefined;
+  const a = c.datos.afirmaciones.find((x) => x.id === n.nacimiento!.afirmacionId);
+  if (a && !afirmacionVisible(c, a)) return undefined;
+  return { lugar: n.nacimiento.lugar, nivel: n.nacimiento.nivel, esBautismo: a?.tipo === "bautismo" };
+}
+
+function capituloLugares(c: Contexto, numero: string, sosa: Map<string, number>, nodoDe: Map<string, NodoArbol>): string {
+  const persona = (id: string) => c.datos.personas.find((p) => p.id === id)!;
+  const porNumero = new Map([...sosa].map(([id, n]) => [n, id]));
+  const filas = [...sosa.entries()]
+    .sort((a, b) => a[1] - b[1])
+    .filter(([id, n]) => n > 1 && !c.privadas.has(id))
+    .map(([id, n]) => ({ id, n, ln: lugarNacimiento(c, nodoDe.get(id)) }));
+  const conLugar = filas.filter((f) => f.ln);
+
+  // Migraciones registradas explícitamente y menciones de nacionalidad.
+  const explicitas = c.datos.afirmaciones.filter(
+    (a) => a.tipo === "migracion" && !c.privadas.has(a.sujetoId) && afirmacionVisible(c, a),
+  );
+  const nacionalidades = c.datos.afirmaciones.filter(
+    (a) => a.tipo === "otro" && /nacionalidad|naturaliz|ciudadan/i.test(a.valor ?? "") && !c.privadas.has(a.sujetoId) && afirmacionVisible(c, a),
+  );
+  if (conLugar.length === 0 && explicitas.length === 0 && nacionalidades.length === 0) return "";
+
+  // Países de origen.
+  const porPais = new Map<string, typeof conLugar>();
+  for (const f of conLugar) {
+    const pais = paisDe(f.ln!.lugar) ?? "País por precisar";
+    porPais.set(pais, [...(porPais.get(pais) ?? []), f]);
+  }
+  const paises = [...porPais.entries()].sort((a, b) => b[1].length - a[1].length);
+  const maximo = Math.max(1, ...paises.map(([, l]) => l.length));
+  const sinDato = filas.length - conLugar.length;
+  const nombreCorto = (id: string) => esc(nombreVisible(c, persona(id)));
+
+  const paisesHTML = paises
+    .map(
+      ([pais, lista]) => `<div class="pais">
+  <div class="pais-cab"><span class="pais-nombre">${esc(pais)}</span><span class="pais-num">${lista.length}</span></div>
+  <div class="pais-barra"><span style="width:${((lista.length / maximo) * 100).toFixed(0)}%"></span></div>
+  <p class="pais-personas">${lista.map((f) => `${nombreCorto(f.id)} <span class="sub">(${esc(ciudadDe(f.ln!.lugar) ?? "")})</span>`).join(" · ")}</p>
+</div>`,
+    )
+    .join("\n");
+
+  const tabla = filas
+    .map(
+      (f) => `<tr><td><strong>${nombreCorto(f.id)}</strong><br><span class="sub">${esc(parentesco(f.n))}</span></td><td>${f.ln ? `${esc(f.ln.lugar)}${f.ln.esBautismo ? ' <span class="sub">(lugar de bautismo)</span>' : ""}` : '<span class="sub">Por descubrir</span>'}</td><td>${f.ln ? insignia(f.ln.nivel) : ""}</td></tr>`,
+    )
+    .join("\n");
+
+  // Movimientos entre generaciones (solo entre personas fallecidas).
+  const movimientos: string[] = [];
+  for (const f of conLugar) {
+    const hijoId = porNumero.get(Math.floor(f.n / 2));
+    if (!hijoId || c.privadas.has(hijoId)) continue;
+    const lh = lugarNacimiento(c, nodoDe.get(hijoId));
+    const tipo = compararLugares(f.ln!.lugar, lh?.lugar);
+    if (!tipo || !lh) continue;
+    const hijo = persona(hijoId);
+    const nivelMov = compararNivel(f.ln!.nivel, lh.nivel) <= 0 ? f.ln!.nivel : lh.nivel;
+    movimientos.push(`<li class="mov mov-${tipo}"><span class="mov-tipo">${tipo === "entre_paises" ? "Entre países" : "Dentro del país"}</span>
+<span class="mov-ruta">${esc(lugarBreve(f.ln!.lugar))} <span class="flecha">→</span> ${esc(lugarBreve(lh.lugar))}</span>
+<span class="mov-texto">${nombreCorto(f.id)} ${f.ln!.esBautismo ? (persona(f.id).sexo === "F" ? "fue bautizada en" : "fue bautizado en") : "nació en"} ${esc(ciudadDe(f.ln!.lugar))}; ${hijo.sexo === "F" ? "su hija" : hijo.sexo === "M" ? "su hijo" : "su descendiente"} ${nombreCorto(hijoId)}, en ${esc(ciudadDe(lh.lugar))}. ${insignia(nivelMov)}</span></li>`);
+  }
+  for (const a of explicitas) {
+    movimientos.push(`<li class="mov mov-registrada"><span class="mov-tipo">Migración registrada</span>
+<span class="mov-texto">${nombreCorto(a.sujetoId)}: ${fraseEvento(c, a)}${referencias(c, a)} ${insignia(a.nivel)}</span></li>`);
+  }
+
+  // Ascendencia de otros países: posibles vías de nacionalidad.
+  const referencia = paises.find(([p]) => p !== "País por precisar")?.[0];
+  const extranjeros = paises.filter(([p]) => p !== referencia && p !== "País por precisar");
+  const nacionalidadHTML =
+    extranjeros.length || nacionalidades.length
+      ? `<h3 class="h3-sec">Ascendencia de otros países</h3>
+<p class="nota-nacionalidad">Algunos países reconocen la nacionalidad a descendientes de sus ciudadanos. Que exista un antepasado nacido allí <strong>no basta</strong>: cada país pone sus propias condiciones (cuántas generaciones, fechas, si hubo naturalización) y casi siempre pide partidas certificadas de cada generación. Esto es una pista para consultar con el consulado, no una conclusión.</p>
+<div class="tarjetas">${extranjeros
+          .map(
+            ([pais, lista]) => `<div class="tarjeta tarjeta-pais"><p class="tarjeta-titulo">${esc(pais)}</p>${lista
+              .map((f) => `<p>${nombreCorto(f.id)} <span class="sub">· ${esc(parentesco(f.n).toLowerCase())} · ${esc(f.ln!.lugar)}</span> ${insignia(f.ln!.nivel)}</p>`)
+              .join("")}<p class="sub">Para avanzar: ${lista.some((f) => f.ln!.nivel !== "CONFIRMADO") ? "primero, conseguir la partida de nacimiento o bautismo en " + esc(pais) + "; luego, " : ""}las partidas que unan cada generación hasta hoy.</p></div>`,
+          )
+          .join("")}${nacionalidades
+          .map((a) => `<div class="tarjeta"><p>${nombreCorto(a.sujetoId)}: ${esc(a.valor)}${referencias(c, a)} ${insignia(a.nivel)}</p></div>`)
+          .join("")}</div>`
+      : "";
+
+  return `<section class="pagina">
+${cabeceraCapitulo(numero, "De dónde venimos", "Dónde nació cada antepasado y cómo se movió la familia de una generación a otra.")}
+${paises.length ? `<h3 class="h3-sec">Lugares de origen</h3><div class="paises">${paisesHTML}</div>${sinDato ? `<p class="sub">De ${sinDato === 1 ? "un antepasado" : `${sinDato} antepasados`} todavía no se sabe dónde nació.</p>` : ""}` : ""}
+${movimientos.length ? `<h3 class="h3-sec">Movimientos entre generaciones</h3><ul class="movimientos">${movimientos.join("\n")}</ul>` : ""}
+${nacionalidadHTML}
+<h3 class="h3-sec">Dónde nació cada uno</h3>
+<table class="lugares">${tabla}</table>
+</section>`;
 }
 
 /* ---------- Línea de tiempo ---------- */
@@ -577,7 +689,10 @@ export function generarDossier(datos: DatosExpediente, opciones: OpcionesDossier
   const hayFaltantes = hipotesis.length > 0 || datos.contradicciones.length > 0 || pendientes.length > 0;
 
   // Capítulos, para numerarlos y armar el índice.
-  const capitulos = ["Sobre esta investigación", "El árbol", "Las personas"];
+  const capitulos = ["Sobre esta investigación", "El árbol"];
+  const tieneLugares = capituloLugares(c, "", sosa, nodoDe) !== "";
+  if (tieneLugares) capitulos.push("De dónde venimos");
+  capitulos.push("Las personas");
   const tieneLinea = lineaDeTiempo(c, "") !== "";
   if (tieneLinea) capitulos.push("Línea de tiempo");
   if (hayFaltantes) capitulos.push("Lo que falta descubrir");
@@ -662,6 +777,8 @@ ${opciones.dedicatoria ? `<section class="dedicatoria">
   ${pedigriSVG(c, arbol.nodos, sosa)}
   ${leyendaLineas()}
 </section>
+
+${tieneLugares ? capituloLugares(c, num("De dónde venimos"), sosa, nodoDe) : ""}
 
 <section class="pagina">
   ${cabeceraCapitulo(num("Las personas"), "Las personas", "Una ficha por persona, con cada dato encontrado, su nivel de confianza y la fuente que lo respalda.")}
@@ -771,7 +888,7 @@ section{break-after:page}
 .entrada{font-family:"Cormorant Garamond",Georgia,serif;font-size:14pt;line-height:1.5;color:#463d35;max-width:140mm;margin:14pt auto 0;text-align:center}
 .pagina-horizontal .capitulo{margin-bottom:4pt}
 .pagina-horizontal .capitulo h2{font-size:24pt}
-.h3-sec{font-size:17pt;margin:20pt 0 8pt;padding-bottom:4pt;border-bottom:1px solid var(--linea)}
+.h3-sec{font-size:17pt;margin:20pt 0 8pt;padding-bottom:4pt;border-bottom:1px solid var(--linea);break-after:avoid}
 .h3-pagina{font-size:20pt;text-align:center;margin:0 0 6pt}
 .sub{font-size:9pt;color:var(--suave)}
 
@@ -864,6 +981,28 @@ ol.fuentes li{display:flex;gap:12pt;padding:7pt 0;border-bottom:1px dotted var(-
 .fuente-tipo{font-size:7.5pt;color:var(--acento);text-transform:uppercase;letter-spacing:.1em}
 .url{font-size:8pt;color:var(--suave);word-break:break-all}
 ul.limites{font-size:9.5pt;color:var(--suave);padding-left:16pt}
+
+/* Lugares */
+.paises{display:grid;gap:10pt}
+.pais-cab{display:flex;justify-content:space-between;align-items:baseline}
+.pais-nombre{font-family:"Cormorant Garamond",Georgia,serif;font-size:17pt}
+.pais-num{font-family:"Cormorant Garamond",Georgia,serif;font-size:15pt;color:var(--acento)}
+.pais-barra{height:5pt;background:var(--linea);border-radius:3pt;overflow:hidden;margin:2pt 0 4pt}
+.pais-barra span{display:block;height:100%;background:var(--oro)}
+.pais-personas{font-size:9.5pt;margin:0}
+ul.movimientos{list-style:none;padding:0;margin:0}
+.mov{display:grid;grid-template-columns:86pt 1fr;gap:2pt 14pt;padding:8pt 0;border-bottom:1px dotted var(--linea);break-inside:avoid}
+.mov-tipo{grid-row:span 2;font-size:7.5pt;letter-spacing:.14em;text-transform:uppercase;color:var(--suave);padding-top:3pt}
+.mov-entre_paises .mov-tipo{color:var(--acento);font-weight:600}
+.mov-ruta{font-family:"Cormorant Garamond",Georgia,serif;font-size:15pt}
+.flecha{color:var(--oro);margin:0 4pt}
+.mov-texto{font-size:9.5pt;color:#463d35}
+.nota-nacionalidad{break-inside:avoid;break-after:avoid;font-size:9.5pt;color:#463d35;background:#efe6d6;padding:9pt 12pt;border-left:3px solid var(--oro)}
+.tarjeta-titulo{font-family:"Cormorant Garamond",Georgia,serif;font-size:17pt;margin:0 0 4pt !important}
+table.lugares{width:100%;border-collapse:collapse;font-size:9.5pt}
+table.lugares td{padding:5pt 8pt 5pt 0;border-bottom:1px dotted var(--linea);vertical-align:top}
+table.lugares td:last-child{text-align:right;width:1%;white-space:nowrap}
+table.lugares tr{break-inside:avoid}
 
 @media print{html{background:none}section{box-shadow:none;margin:0}.pagina{padding:0;background:none}}
 `;

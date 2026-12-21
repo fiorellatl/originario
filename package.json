@@ -1,0 +1,26 @@
+{
+  "name": "originario",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Investigador genealógico con rigor documental: cada dato con su fuente y su nivel de evidencia.",
+  "type": "module",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "investigar": "tsx src/cli/investigar.ts",
+    "exportar": "tsx src/cli/exportar.ts",
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^1.23.0",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "tsx": "^4.19.0",
+    "typescript": "^5.6.0",
+    "vitest": "^2.1.0"
+  }
+}

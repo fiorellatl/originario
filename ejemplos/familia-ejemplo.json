@@ -1,0 +1,17 @@
+{
+  "titulo": "Familia Prado Ruiz (ejemplo ficticio)",
+  "informante": "Lucía Prado Ruiz",
+  "raiz": "lucia",
+  "personas": [
+    { "clave": "lucia", "nombres": "Lucía", "apellidoPaterno": "Prado", "apellidoMaterno": "Ruiz", "sexo": "F", "viva": true, "padre": "jorge", "madre": "elena" },
+    { "clave": "jorge", "nombres": "Jorge", "apellidoPaterno": "Prado", "apellidoMaterno": "Salas", "sexo": "M", "viva": false,
+      "nacimiento": { "fecha": "3 MAR 1950", "lugar": "Trujillo, La Libertad, Perú" }, "defuncion": { "fecha": "2019" },
+      "padre": "tomas", "madre": "rosa" },
+    { "clave": "elena", "nombres": "Elena", "apellidoPaterno": "Ruiz", "sexo": "F", "viva": true },
+    { "clave": "tomas", "nombres": "Tomás", "apellidoPaterno": "Prado", "sexo": "M", "viva": false,
+      "nacimiento": { "fecha": "ABT 1920", "lugar": "Cajamarca, Perú" },
+      "notas": "No se sabe su segundo apellido." },
+    { "clave": "rosa", "nombres": "Rosa", "apellidoPaterno": "Salas", "sexo": "F", "viva": false,
+      "nacimiento": { "lugar": "Huamachuco, La Libertad, Perú" } }
+  ]
+}

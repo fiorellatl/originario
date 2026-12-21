@@ -1,0 +1,6 @@
+node_modules/
+# Datos reales de familias: nunca se suben al repositorio (puede ser público).
+datos/
+*.ged
+.env
+.env.*

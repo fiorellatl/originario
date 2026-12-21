@@ -5,3 +5,7 @@
 [functions]
   # La función de fondo importa el núcleo en TypeScript.
   node_bundler = "esbuild"
+
+# Adaptador oficial de Next.js en Netlify (crea la función del servidor).
+[[plugins]]
+  package = "@netlify/plugin-nextjs"

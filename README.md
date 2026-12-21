@@ -46,6 +46,21 @@ npm run investigar -- datos/mi-familia.expediente.json --nota-archivo datos/nota
 
 El agente transcribe cada documento, lo registra como fuente y, si es la imagen del original o una copia certificada, puede marcar como CONFIRMADO lo que el acta prueba.
 
+## Web (MVP)
+
+```
+cp .env.example .env.local   # en Windows: copy .env.example .env.local
+npm run web                  # http://localhost:3000
+```
+
+- **Formulario:** la persona escribe lo que sabe de sus padres y abuelos y acepta dos consentimientos: usar datos de vivos solo como punto de partida, y entender que lo no probado aparece como pista.
+- **Investigación:** corre en segundo plano con tope de gasto (`ORIGINARIO_PRESUPUESTO_USD`) y un máximo de investigaciones simultáneas. La página `/i/<id>` muestra el avance y el árbol con el nivel de cada vínculo.
+- **"Ayúdanos a encontrar más":** búsquedas de FamilySearch ya armadas para cada antepasado (se abren con la cuenta de la persona). Ahí mismo se suben capturas o PDF, y el agente las lee y sigue investigando.
+- **Dossier:** `/api/investigaciones/<id>/dossier`.
+- **FamilySearch:** con `FAMILYSEARCH_APP_KEY` aparece "Conectar mi cuenta de FamilySearch". Hay que registrar `<ORIGINARIO_URL>/api/familysearch/volver` como redirect URI.
+
+Por ahora los datos se guardan en `datos/web/` (fuera del repositorio). Para publicarla falta pasar ese almacenamiento a Supabase y desplegar.
+
 ## FamilySearch (API oficial)
 
 Cada persona inicia sesión con **su propia cuenta**; nunca se piden ni guardan contraseñas.

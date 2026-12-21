@@ -4,3 +4,7 @@ datos/
 *.ged
 .env
 .env.*
+.next/
+next-env.d.ts
+*.tsbuildinfo
+!.env.example

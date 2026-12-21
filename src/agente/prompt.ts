@@ -48,10 +48,19 @@ No te detengas después de la primera tanda. Antes de terminar, revisa:
 - ¿Probaste fuentes de la época y lugar: periódicos digitalizados, boletines oficiales, repositorios de universidades, catálogos de archivos regionales y parroquiales?
 Sigue mientras haya pistas razonables, fuentes accesibles y presupuesto. Termina cuando no queden búsquedas de valor o el sistema te avise que se acaba el presupuesto. Antes de terminar, registra los pendientes más valiosos (búsquedas manuales, archivos, preguntas para la familia) y los límites. Tu mensaje final es un resumen breve en español: qué se confirmó, qué quedó como hipótesis, qué contradicciones hay y qué conviene hacer después.`;
 
-export function mensajeInicial(resumenExpediente: string): string {
-  return `Investiga esta familia. El expediente ya tiene lo que contó la persona (todo NO_VERIFICADO hasta encontrar documentos):
+export function mensajeInicial(resumenExpediente: string, notaFamilia?: string): string {
+  const nota = notaFamilia?.trim()
+    ? `
 
-${resumenExpediente}
+La familia aporta información nueva desde la última vez. Es un testimonio: regístralo como fuente de categoría testimonio (formato resumen), úsalo para completar personas con actualizar_persona y registrar afirmaciones NO_VERIFICADO, revisa si confirma o contradice lo que ya hay, y sigue la investigación con esas pistas:
+
+"""
+${notaFamilia.trim()}
+"""`
+    : "";
+  return `Investiga esta familia. El expediente tiene lo que se sabe hasta ahora; lo que contó la familia figura como NO_VERIFICADO hasta encontrar documentos:
+
+${resumenExpediente}${nota}
 
 Empieza por las generaciones fallecidas más cercanas. Las personas marcadas como privadas están vivas: no las investigues en registros públicos.`;
 }

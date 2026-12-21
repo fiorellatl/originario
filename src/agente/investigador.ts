@@ -19,6 +19,8 @@ export interface OpcionesInvestigacion {
   maxIteraciones?: number;
   esfuerzo?: "low" | "medium" | "high" | "xhigh" | "max";
   maxBusquedasWeb?: number;
+  /** Información nueva que aporta la familia al empezar o continuar. */
+  notaFamilia?: string;
   cliente?: Anthropic;
   /** Se llama después de cada respuesta, para guardar el expediente y mostrar avance. */
   alAvanzar?: (evento: EventoAvance) => void | Promise<void>;
@@ -52,7 +54,7 @@ export async function investigar(e: Expediente, opciones: OpcionesInvestigacion 
   ];
 
   const mensajes: Anthropic.Beta.Messages.BetaMessageParam[] = [
-    { role: "user", content: mensajeInicial(resumenExpediente(e)) },
+    { role: "user", content: mensajeInicial(resumenExpediente(e), opciones.notaFamilia) },
   ];
   let avisoPresupuesto = false;
   let resumenFinal = "";

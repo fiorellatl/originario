@@ -16,7 +16,9 @@ import { exportarGedcom } from "../export/gedcom.js";
  * expediente de una investigación anterior, que se continúa.
  */
 
-const AYUDA = `Uso: npm run investigar -- <archivo.json> [--presupuesto USD] [--modelo ID] [--esfuerzo low|medium|high|xhigh|max] [--salida ruta]`;
+const AYUDA = `Uso: npm run investigar -- <archivo.json> [--presupuesto USD] [--modelo ID] [--esfuerzo low|medium|high|xhigh|max] [--salida ruta] [--nota "texto"] [--nota-archivo ruta.txt]
+
+--nota y --nota-archivo pasan información nueva de la familia (un testimonio) al continuar una investigación.`;
 
 async function main() {
   const { values, positionals } = parseArgs({
@@ -26,6 +28,8 @@ async function main() {
       modelo: { type: "string", default: "claude-opus-5-5" },
       esfuerzo: { type: "string", default: "high" },
       salida: { type: "string" },
+      nota: { type: "string" },
+      "nota-archivo": { type: "string" },
       ayuda: { type: "boolean", short: "h" },
     },
   });
@@ -35,6 +39,7 @@ async function main() {
     process.exit(entrada ? 0 : 1);
   }
 
+  const notaFamilia = values["nota-archivo"] ? await readFile(values["nota-archivo"], "utf8") : values.nota;
   const texto = await readFile(entrada, "utf8");
   const json = JSON.parse(texto) as { version?: number };
   const expediente = json.version === 1 ? Expediente.desdeJSON(texto) : expedienteDesdeDatosIniciales(json);
@@ -52,6 +57,7 @@ async function main() {
       modelo: values.modelo,
       presupuestoUSD: Number(values.presupuesto),
       esfuerzo: values.esfuerzo as "high",
+      notaFamilia,
       alAvanzar: async (ev) => {
         if (ev.tipo === "respuesta") {
           console.log(`· paso ${ev.iteracion} (${ev.costoUSD.toFixed(3)} USD, total ${ev.totalUSD.toFixed(2)} USD)`);

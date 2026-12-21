@@ -107,6 +107,29 @@ export class Expediente {
     return persona;
   }
 
+  /**
+   * Corrige o completa los datos de una persona (por ejemplo, el nombre de pila
+   * que faltaba). Las variantes y notas se suman; no se borran.
+   */
+  actualizarPersona(
+    id: string,
+    cambios: Partial<Pick<Persona, "nombres" | "apellidoPaterno" | "apellidoMaterno" | "sexo" | "viva">> & {
+      variantesNuevas?: string[];
+      nota?: string;
+    },
+  ): Persona {
+    const p = this.persona(id);
+    if (!p) throw new ErrorExpediente(`no existe la persona ${id}`);
+    const anterior = nombreCompleto(p);
+    const { variantesNuevas, nota, ...campos } = cambios;
+    for (const [k, v] of Object.entries(campos)) if (v !== undefined) (p as unknown as Record<string, unknown>)[k] = v;
+    const actual = nombreCompleto(p);
+    const variantes = [...(variantesNuevas ?? []), ...(anterior !== actual && !anterior.startsWith("(") ? [anterior] : [])];
+    for (const v of variantes) if (!p.variantes.includes(v)) p.variantes.push(v);
+    if (nota) p.notas = p.notas ? `${p.notas}\n${nota}` : nota;
+    return p;
+  }
+
   agregarFuente(f: Omit<Fuente, "id">): Fuente {
     if (f.url) {
       const existente = this.datos.fuentes.find(

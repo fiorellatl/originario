@@ -57,6 +57,19 @@ const esquemas = {
     })
     .strict()
     .describe("Agrega una persona al expediente. Rechaza homónimos salvo que digas explícitamente que es otra persona."),
+  actualizar_persona: z
+    .object({
+      persona_id: z.string(),
+      nombres: z.string().optional(),
+      apellido_paterno: z.string().optional(),
+      apellido_materno: z.string().optional(),
+      sexo: z.enum(["M", "F"]).optional(),
+      viva: z.boolean().nullable().optional(),
+      variantes_nuevas: z.array(z.string()).optional(),
+      nota: z.string().optional().describe("De dónde sale el cambio: testimonio, documento, etc."),
+    })
+    .strict()
+    .describe("Completa o corrige los datos de una persona ya registrada (por ejemplo, el nombre de pila que faltaba). Explica en nota de dónde sale el dato."),
   registrar_fuente: z
     .object({
       titulo: z.string().describe("Descripción precisa: 'Partida de bautismo de X, parroquia Y, 1928'"),
@@ -235,6 +248,18 @@ export async function ejecutarHerramienta(e: Expediente, nombre: string, entrada
           { esPersonaDistinta: x.es_persona_distinta },
         );
         return { contenido: `Persona registrada: ${p.id}`, error: false };
+      }
+      case "actualizar_persona": {
+        const p = e.actualizarPersona(x.persona_id, {
+          nombres: x.nombres,
+          apellidoPaterno: x.apellido_paterno,
+          apellidoMaterno: x.apellido_materno,
+          sexo: x.sexo,
+          viva: x.viva,
+          variantesNuevas: x.variantes_nuevas,
+          nota: x.nota,
+        });
+        return { contenido: `Persona actualizada: ${nombreCompleto(p)} [${p.id}]`, error: false };
       }
       case "registrar_fuente": {
         const f = e.agregarFuente({

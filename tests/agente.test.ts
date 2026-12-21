@@ -145,3 +145,39 @@ describe("pendientes", () => {
     expect(props.prioridad!.enum).toEqual(["alta", "media", "baja"]);
   });
 });
+
+describe("actualizar persona", () => {
+  it("completa el nombre de pila sin perder el dato anterior", async () => {
+    const e = expedienteDesdeDatosIniciales(ejemplo);
+    const tomas = e.datos.personas.find((p) => p.nombres === "Tomás")!;
+    const r = await ejecutarHerramienta(e, "actualizar_persona", {
+      persona_id: tomas.id,
+      nombres: "Tomás Antonio",
+      apellido_materno: "Vela",
+      nota: "Testimonio de Lucía.",
+    });
+    expect(r.error).toBe(false);
+    expect(tomas.nombres).toBe("Tomás Antonio");
+    expect(tomas.variantes).toContain("Tomás Prado");
+    expect(tomas.notas).toContain("Testimonio de Lucía.");
+  });
+});
+
+describe("nota de la familia", () => {
+  it("llega al primer mensaje del agente", async () => {
+    const e = expedienteDesdeDatosIniciales(ejemplo);
+    let primero = "";
+    const cliente = {
+      beta: {
+        messages: {
+          stream: (params: { messages: Array<{ content: string }> }) => {
+            primero ||= params.messages[0]!.content;
+            return { finalMessage: async () => ({ model: "claude-opus-5-5", stop_reason: "end_turn", usage: { input_tokens: 1, output_tokens: 1 }, content: [] }) };
+          },
+        },
+      },
+    } as unknown as Anthropic;
+    await investigar(e, { cliente, notaFamilia: "El abuelo se llamaba Tomás Antonio." });
+    expect(primero).toContain('"""\nEl abuelo se llamaba Tomás Antonio.\n"""');
+  });
+});

@@ -1,22 +1,23 @@
 "use client";
 
-import { Check, Copy, ExternalLink, FileText, Upload } from "lucide-react";
+import { Check, Compass, Copy, ExternalLink, FileText, HelpCircle, Landmark, MessageCircle, Quote, Search, Split, Upload } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { Vista } from "@/src/web/vista";
+import ArbolVivo, { NIVEL_TEXTO } from "./ArbolVivo";
 import Formas from "./Formas";
+import NotaInvestigador from "./NotaInvestigador";
 
 /* Pattern 2 — Detail: una investigación.
    Mientras se investiga, la espera es tranquila: una forma que respira,
    una sola frase de avance a la vez y la tranquilidad de poder volver después. */
 
-const ETIQUETA: Record<string, string> = {
-  CONFIRMADO: "Confirmado",
-  MUY_PROBABLE: "Muy probable",
-  POSIBLE: "Posible",
-  NO_VERIFICADO: "Por verificar",
-  CONTRADICHO: "Contradicho",
-};
-const GENERACION = ["Tú", "Padres", "Abuelos", "Bisabuelos", "Tatarabuelos"];
+const ETIQUETA = NIVEL_TEXTO;
+const PASO = {
+  familysearch: { icono: Search, titulo: "Buscar en FamilySearch" },
+  archivo: { icono: Landmark, titulo: "Pedir a un archivo" },
+  familia: { icono: MessageCircle, titulo: "Preguntar en la familia" },
+  otro: { icono: Compass, titulo: "Otras pistas" },
+} as const;
 
 export default function Seguimiento({ id, familySearchDisponible }: { id: string; familySearchDisponible: boolean }) {
   const [vista, setVista] = useState<Vista>();
@@ -25,6 +26,7 @@ export default function Seguimiento({ id, familySearchDisponible }: { id: string
   const [errorSubida, setErrorSubida] = useState<string>();
   const [elegidos, setElegidos] = useState<string[]>([]);
   const [copiado, setCopiado] = useState(false);
+  const [elegida, setElegida] = useState<string>();
   const formSubida = useRef<HTMLFormElement>(null);
 
   const cargar = useCallback(async () => {
@@ -74,6 +76,9 @@ export default function Seguimiento({ id, familySearchDisponible }: { id: string
   if (error) return <div className="ficha-cabecera"><h1>No encontramos esta investigación</h1><p className="meta" style={{ marginTop: 8 }}>{error}</p></div>;
   if (!vista) return <p className="cargando" role="status">Abriendo tu investigación…</p>;
 
+  const conDatos = vista.personas.filter((p) => !p.viva && p.hallazgos.length > 0);
+  const persona = vista.personas.find((p) => p.id === elegida && !p.viva)
+    ?? [...conDatos].sort((a, b) => b.hallazgos.length - a.hallazgos.length)[0];
   const ultimo = vista.avances.at(-1)?.texto;
   const totalAvances = vista.avances.length;
 
@@ -108,35 +113,109 @@ export default function Seguimiento({ id, familySearchDisponible }: { id: string
         </section>
       )}
 
-      <div className="rejilla">
-        <div className="columna">
-          <section className="tarjeta">
-            <h2>Tu árbol</h2>
-            <p className="sub">Cada vínculo dice qué tan probado está.</p>
-            <div className="cifras">
-              {(["CONFIRMADO", "MUY_PROBABLE", "POSIBLE", "NO_VERIFICADO"] as const).map((n) => (
-                <div key={n}><strong>{vista.conteo[n]}</strong>{ETIQUETA[n]}</div>
-              ))}
+      {vista.personas.length > 0 && (
+        <section className="tarjeta arbol-tarjeta" aria-labelledby="t-arbol">
+          <div className="arbol-cabecera">
+            <div>
+              <h2 id="t-arbol">Tu árbol</h2>
+              <p className="sub">{investigando ? "Se va armando mientras buscamos. " : ""}Toca a una persona para ver lo que encontramos y de dónde sale.</p>
             </div>
-            <ul className="arbol-lista">
-              {vista.personas.map((p) => (
-                <li key={p.id} style={{ paddingLeft: Math.min(p.generacion, 4) * 12 }}>
-                  <div style={{ minWidth: 0 }}>
-                    <div className="gen">{GENERACION[p.generacion] ?? `Generación ${p.generacion}`}</div>
-                    <div className="persona-nombre">{p.nombre}</div>
-                    {(p.anios || p.lugar) && <div className="meta">{[p.anios, p.lugar].filter(Boolean).join(" · ")}</div>}
-                    {p.viva && p.generacion > 0 && <div className="meta">Persona viva: no se investiga.</div>}
-                  </div>
-                  {p.nivelVinculo && <span className={`nivel nivel-${p.nivelVinculo}`}>{ETIQUETA[p.nivelVinculo]}</span>}
-                </li>
+            <ul className="leyenda" aria-label="Qué tan probado está cada vínculo">
+              {(["CONFIRMADO", "MUY_PROBABLE", "POSIBLE", "NO_VERIFICADO"] as const).map((n) => (
+                <li key={n}><svg width="28" height="8" aria-hidden="true"><line x1="0" y1="4" x2="28" y2="4" className={`vinculo-${n}`} /></svg>{ETIQUETA[n]}</li>
               ))}
             </ul>
-          </section>
+          </div>
+          <div className="arbol-marco">
+            <ArbolVivo personas={vista.personas} investigando={investigando} elegido={persona?.id} onElegir={setElegida} />
+          </div>
+          {persona && (
+            <div className="ficha-persona" aria-live="polite">
+              <h3>{persona.nombre}</h3>
+              {(persona.anios || persona.lugar) && <p className="meta">{[persona.anios, persona.lugar].filter(Boolean).join(" · ")}</p>}
+              {persona.hallazgos.length === 0 ? (
+                <p className="sub" style={{ marginTop: 8 }}>{investigando ? "Todavía estamos buscando datos de esta persona." : "Aún no encontramos datos con fuente para esta persona."}</p>
+              ) : (
+                <ul className="hallazgos">
+                  {persona.hallazgos.map((h, i) => (
+                    <li key={i}>
+                      <div className="hallazgo-linea">
+                        <span className="hallazgo-texto">{h.texto}</span>
+                        <span className={`nivel nivel-${h.nivel}`}>{ETIQUETA[h.nivel]}</span>
+                      </div>
+                      {h.porque && <p className="porque">{h.porque}</p>}
+                      {h.fuentes.length > 0 && (
+                        <ul className="fuentes-dato">
+                          {h.fuentes.map((f, j) => (
+                            <li key={j}>
+                              <div className="fuente-cabeza">
+                                <span className="fuente-tipo">{f.tipo}</span>
+                                {f.url ? (
+                                  <a href={f.url} target="_blank" rel="noopener noreferrer">{f.titulo}<ExternalLink size={16} aria-label="(se abre en otra pestaña)" /></a>
+                                ) : <strong>{f.titulo}</strong>}
+                                {(f.detalle || f.ubicacion) && <span className="meta">{[f.detalle, f.ubicacion].filter(Boolean).join(" · ")}</span>}
+                              </div>
+                              {f.cita && <blockquote><Quote size={16} aria-hidden="true" />{f.cita}</blockquote>}
+                            </li>
+                          ))}
+                        </ul>
+                      )}
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </div>
+          )}
+        </section>
+      )}
 
-          {vista.resumen && (
+      <div className="rejilla">
+        <div className="columna">
+          {vista.resumen && <NotaInvestigador texto={vista.resumen} />}
+
+          {vista.hipotesis.length > 0 && (
             <section className="tarjeta">
-              <h2>Lo que encontramos</h2>
-              <p className="resumen" style={{ marginTop: 12 }}>{vista.resumen}</p>
+              <h2><HelpCircle size={22} aria-hidden="true" className="icono-titulo" />Preguntas abiertas</h2>
+              <p className="sub">Posibilidades que todavía no están probadas.</p>
+              <ul className="lista-tarjetas">
+                {vista.hipotesis.map((h, i) => (
+                  <li key={i}>
+                    <p>{h.descripcion}</p>
+                    {h.confirmar && <p className="meta"><strong>Lo que lo confirmaría:</strong> {h.confirmar}</p>}
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )}
+
+          {vista.contradicciones.length > 0 && (
+            <section className="tarjeta">
+              <h2><Split size={22} aria-hidden="true" className="icono-titulo" />Datos que no coinciden</h2>
+              <p className="sub">Las fuentes dicen cosas distintas. No elegimos una sin pruebas.</p>
+              <ul className="lista-tarjetas">
+                {vista.contradicciones.map((c, i) => (
+                  <li key={i}><p>{c.descripcion}</p>{c.explicacion && <p className="meta">{c.explicacion}</p>}</li>
+                ))}
+              </ul>
+            </section>
+          )}
+
+          {vista.pasos.length > 0 && (
+            <section className="tarjeta">
+              <h2>Próximos pasos</h2>
+              {(Object.keys(PASO) as (keyof typeof PASO)[]).map((t) => {
+                const lista = vista.pasos.filter((p) => p.tipo === t);
+                if (!lista.length) return null;
+                const Icono = PASO[t].icono;
+                return (
+                  <div key={t} className="grupo-pasos">
+                    <h3><span className="icono-redondo"><Icono size={18} aria-hidden="true" /></span>{PASO[t].titulo}</h3>
+                    <ul>
+                      {lista.map((p, i) => <li key={i}><strong>{p.descripcion}</strong>{p.detalle && <span className="meta">{p.detalle}</span>}</li>)}
+                    </ul>
+                  </div>
+                );
+              })}
             </section>
           )}
 
@@ -204,14 +283,29 @@ export default function Seguimiento({ id, familySearchDisponible }: { id: string
             )}
           </section>
 
-          {vista.pendientes.length > 0 && (
+          {vista.fuentes.length > 0 && (
             <section className="tarjeta">
-              <h2>Pistas para seguir</h2>
-              <ul className="avances">
-                {vista.pendientes.map((p, i) => (
-                  <li key={i}><strong style={{ color: "var(--tinta)" }}>{p.descripcion}</strong>{p.detalle && <div>{p.detalle}</div>}</li>
-                ))}
-              </ul>
+              <details className="desplegable">
+                <summary>Fuentes consultadas ({vista.fuentes.length})</summary>
+                <ul className="fuentes-lista">
+                  {vista.fuentes.map((f, i) => (
+                    <li key={i}>
+                      <span className="fuente-tipo">{f.tipo}</span>
+                      {f.url ? <a href={f.url} target="_blank" rel="noopener noreferrer">{f.titulo}<ExternalLink size={16} aria-label="(se abre en otra pestaña)" /></a> : <strong>{f.titulo}</strong>}
+                      {f.detalle && <span className="meta">{f.detalle}</span>}
+                    </li>
+                  ))}
+                </ul>
+              </details>
+            </section>
+          )}
+
+          {vista.limites.length > 0 && !investigando && (
+            <section className="tarjeta">
+              <details className="desplegable">
+                <summary>Lo que no pudimos revisar</summary>
+                <ul className="avances">{vista.limites.map((l, i) => <li key={i}>{l}</li>)}</ul>
+              </details>
             </section>
           )}
 

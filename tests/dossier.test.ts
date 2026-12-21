@@ -66,3 +66,14 @@ describe("dossier", () => {
     expect(html).toContain("A &amp; B");
   });
 });
+
+describe("dossier: diseño", () => {
+  it("tiene portada, índice, abanico y página de colofón", () => {
+    const html = generarDossier(expediente().e.datos, { dedicatoria: "Para mamá" });
+    expect(html).toContain('class="portada"');
+    expect(html).toContain('class="dedicatoria"');
+    expect(html).toContain('class="abanico"');
+    expect(html).toContain("Capítulo I");
+    expect(html).toContain("Padre");
+  });
+});

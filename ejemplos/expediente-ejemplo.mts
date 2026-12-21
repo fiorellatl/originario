@@ -16,6 +16,11 @@ const manuel = P("Manuel", "Ruiz", undefined, "M", false);
 const carmen = P("Carmen", "Paredes", "Luna", "F", false);
 const anselmo = P("Anselmo", "Prado", undefined, "M", false);
 const tio = P("Raúl", "Prado", "Salas", "M", false);
+const josefa = P("Josefa", "Vega", "Arana", "F", false);
+const ignacio = P("Ignacio", "Salas", "Mendoza", "M", false);
+const dolores = P("Dolores", "Ibáñez", undefined, "F", false);
+const benito = P("Benito", "Paredes", undefined, "M", false);
+const eusebio = P("Eusebio", "Prado", undefined, "M", false);
 e.datos.raizId = lucia.id;
 
 const testimonio = e.agregarFuente({ titulo: "Testimonio de Lucía Prado Ruiz", categoria: "testimonio", formato: "resumen", fechaConsulta: hoy });
@@ -55,6 +60,12 @@ const n2 = A({ tipo: "nacimiento", sujetoId: manuel.id, fecha: "1934", lugar: "A
 dicho(manuel.id, elena.id, "padre_de");
 dicho(carmen.id, elena.id, "madre_de");
 dicho(tomas.id, tio.id, "padre_de");
+A({ tipo: "madre_de", sujetoId: josefa.id, objetoId: tomas.id, nivel: "POSIBLE", razonamiento: "El bautismo posible nombra a Josefa Vega como madre.", citas: [{ fuenteId: bautismo.id }], origen: "agente" });
+A({ tipo: "padre_de", sujetoId: ignacio.id, objetoId: rosa.id, nivel: "MUY_PROBABLE", razonamiento: "Índice y padrón coinciden.", citas: [{ fuenteId: indice.id }, { fuenteId: censo.id }], origen: "agente" });
+dicho(dolores.id, rosa.id, "madre_de");
+dicho(benito.id, carmen.id, "padre_de");
+A({ tipo: "padre_de", sujetoId: eusebio.id, objetoId: anselmo.id, nivel: "POSIBLE", razonamiento: "Árbol público y bautismo.", citas: [{ fuenteId: bautismo.id }, { fuenteId: arbolPub.id }], origen: "agente" });
+A({ tipo: "nacimiento", sujetoId: ignacio.id, fecha: "ABT 1895", lugar: "Huamachuco, Perú", nivel: "POSIBLE", razonamiento: "Padrón.", citas: [{ fuenteId: censo.id }], origen: "agente" });
 A({ tipo: "residencia", sujetoId: tomas.id, lugar: "Jr. Ejemplo 123, Trujillo", fecha: "2020", nivel: "POSIBLE", razonamiento: "Aviso notarial.", citas: [{ fuenteId: notarial.id }], origen: "agente" });
 
 e.agregarContradiccion({ afirmacionesIds: [n1.id, n2.id], descripcion: "El año de nacimiento de Manuel Ruiz difiere: 1930 según un árbol público, 1934 según la familia.", explicacionPosible: "Confusión con un hermano mayor." });

@@ -108,6 +108,8 @@ export interface Fuente {
   signatura?: string;
   url?: string;
   observaciones?: string;
+  /** Fuente que no debe aparecer en el dossier (por ejemplo, un trámite legal en curso). */
+  reservada?: boolean;
 }
 
 export interface Cita {

@@ -54,7 +54,8 @@ create table fuente (
   signatura text,
   url text,
   imagen_ruta text, -- copia digital en Supabase Storage, cuando exista
-  observaciones text
+  observaciones text,
+  reservada boolean not null default false -- no se publica en el dossier
 );
 
 create table afirmacion (

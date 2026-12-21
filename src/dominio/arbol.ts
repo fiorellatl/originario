@@ -41,16 +41,31 @@ function mejorEvento(datos: DatosExpediente, personaId: string, tipos: Afirmacio
   return a ? { fecha: a.fecha, lugar: a.lugar, nivel: a.nivel, afirmacionId: a.id } : undefined;
 }
 
-/** Progenitor respaldado y sin rivales también respaldados. */
-function progenitor(datos: DatosExpediente, hijoId: string, tipo: "padre_de" | "madre_de") {
-  const rels = datos.afirmaciones.filter((a) => a.tipo === tipo && a.objetoId === hijoId && esRespaldada(a.nivel));
+/**
+ * Progenitor sin rivales. Por defecto solo cuentan relaciones respaldadas; con
+ * `incluirNoRespaldadas` entran también POSIBLE y NO_VERIFICADO (nunca CONTRADICHO),
+ * para dibujarlas con su indicador de confianza.
+ */
+function progenitor(datos: DatosExpediente, hijoId: string, tipo: "padre_de" | "madre_de", incluirNoRespaldadas = false) {
+  const rels = datos.afirmaciones.filter(
+    (a) =>
+      a.tipo === tipo &&
+      a.objetoId === hijoId &&
+      a.nivel !== "CONTRADICHO" &&
+      (incluirNoRespaldadas || esRespaldada(a.nivel)),
+  );
   const candidatos = new Set(rels.map((r) => r.sujetoId));
   if (candidatos.size !== 1) return undefined; // 0 = sin dato, 2+ = conflicto: queda como pendiente
   const mejor = rels.sort((a, b) => compararNivel(b.nivel, a.nivel))[0]!;
   return { personaId: mejor.sujetoId, nivel: mejor.nivel, afirmacionId: mejor.id };
 }
 
-export function construirArbol(datos: DatosExpediente, raizId = datos.raizId, maxGeneraciones = 12): Arbol {
+export function construirArbol(
+  datos: DatosExpediente,
+  raizId = datos.raizId,
+  maxGeneraciones = 12,
+  opciones: { incluirNoRespaldadas?: boolean } = {},
+): Arbol {
   if (!raizId) throw new Error("el expediente no tiene persona raíz");
   const nodos: NodoArbol[] = [];
   const visitados = new Set<string>();
@@ -62,8 +77,8 @@ export function construirArbol(datos: DatosExpediente, raizId = datos.raizId, ma
     visitados.add(id);
     const persona = datos.personas.find((p) => p.id === id);
     if (!persona) continue;
-    const padre = progenitor(datos, id, "padre_de");
-    const madre = progenitor(datos, id, "madre_de");
+    const padre = progenitor(datos, id, "padre_de", opciones.incluirNoRespaldadas);
+    const madre = progenitor(datos, id, "madre_de", opciones.incluirNoRespaldadas);
     nodos.push({
       personaId: id,
       nombre: nombreCompleto(persona),

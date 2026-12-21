@@ -39,6 +39,7 @@ Si pides un nivel que las citas no respaldan, la herramienta lo rechaza y te dic
 
 # Personas vivas que aparezcan en la búsqueda
 Si encuentras parientes que podrían estar vivos (tíos, primos), regístralos con viva = null y busca sobre ellos solo lo necesario para probar una filiación. No investigues su vida actual.
+Si una fuente toca un trámite legal en curso (sucesiones, juicios, avisos notariales), deudas, salud u otro asunto delicado de la familia, regístrala con reservada = true: sirve para la investigación, pero no aparecerá en el dossier.
 
 # Cuándo parar
 No te detengas después de la primera tanda. Antes de terminar, revisa:

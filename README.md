@@ -46,6 +46,19 @@ npm run investigar -- datos/mi-familia.expediente.json --nota-archivo datos/nota
 
 El agente transcribe cada documento, lo registra como fuente y, si es la imagen del original o una copia certificada, puede marcar como CONFIRMADO lo que el acta prueba.
 
+## Dossier para regalar
+
+```
+npm run dossier -- datos/mi-familia.expediente.json --dedicatoria "Para mamá"
+```
+
+Escribe `datos/mi-familia.dossier.html`. Ábrelo en Chrome o Edge y usa **Imprimir → Guardar como PDF** (activa "Gráficos de fondo").
+
+- Las personas vivas aparecen solo con su nombre; con `--ocultar-vivos` ni eso.
+- `--fuentes` lista las fuentes con su id; `--excluir-fuente <id>` (se puede repetir) deja una fuera, junto con los datos que solo se apoyan en ella. Las fuentes que el agente marcó como reservadas (trámites legales, asuntos delicados) nunca salen.
+- Otras opciones: `--titulo`, `--subtitulo`, `--generaciones 4`, `--salida archivo.html`.
+- Para ver un ejemplo: `npm run dossier -- ejemplos/familia-ejemplo.expediente.json`.
+
 ## Pruebas
 
 ```bash

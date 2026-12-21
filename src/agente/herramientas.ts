@@ -85,6 +85,10 @@ const esquemas = {
       signatura: z.string().optional().describe("Signatura, libro, folio, número de microfilm o identificador"),
       url: z.string().optional(),
       observaciones: z.string().optional().describe("Fiabilidad, legibilidad, quién informó el dato"),
+      reservada: z
+        .boolean()
+        .optional()
+        .describe("true si toca un trámite legal en curso, datos de vivos u otro asunto delicado: no aparecerá en el dossier"),
     })
     .strict()
     .describe("Registra una fuente consultada. Devuelve su id para citarla."),
@@ -275,6 +279,7 @@ export async function ejecutarHerramienta(e: Expediente, nombre: string, entrada
           signatura: x.signatura,
           url: x.url,
           observaciones: x.observaciones,
+          reservada: x.reservada || undefined,
         });
         return { contenido: `Fuente registrada: ${f.id}`, error: false };
       }

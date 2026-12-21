@@ -6,6 +6,7 @@ import { expedienteDesdeDatosIniciales } from "../dominio/entrada.js";
 import { Expediente } from "../dominio/expediente.js";
 import { investigar } from "../agente/investigador.js";
 import { leerDocumento } from "../agente/documentos.js";
+import { ClienteFamilySearch, type EntornoFamilySearch } from "../agente/familysearch.js";
 import { exportarGedcom } from "../export/gedcom.js";
 
 /**
@@ -20,7 +21,8 @@ import { exportarGedcom } from "../export/gedcom.js";
 const AYUDA = `Uso: npm run investigar -- <archivo.json> [--presupuesto USD] [--modelo ID] [--esfuerzo low|medium|high|xhigh|max] [--salida ruta] [--nota "texto"] [--nota-archivo ruta.txt] [--documento acta.jpg ...]
 
 --nota y --nota-archivo pasan información nueva de la familia (un testimonio) al continuar una investigación.
---documento adjunta una foto o PDF de un acta (JPG, PNG, WEBP, GIF o PDF). Se puede repetir.`;
+--documento adjunta una foto o PDF de un acta (JPG, PNG, WEBP, GIF o PDF). Se puede repetir.
+--familysearch usa tu sesión de FamilySearch (antes: npm run familysearch -- --app-key ...).`;
 
 async function main() {
   const { values, positionals } = parseArgs({
@@ -33,6 +35,7 @@ async function main() {
       nota: { type: "string" },
       "nota-archivo": { type: "string" },
       documento: { type: "string", multiple: true },
+      familysearch: { type: "boolean", default: false },
       ayuda: { type: "boolean", short: "h" },
     },
   });
@@ -40,6 +43,18 @@ async function main() {
   if (values.ayuda || !entrada) {
     console.log(AYUDA);
     process.exit(entrada ? 0 : 1);
+  }
+
+  let familySearch: ClienteFamilySearch | undefined;
+  if (values.familysearch) {
+    const sesion = JSON.parse(await readFile("datos/.familysearch.json", "utf8").catch(() => "{}")) as { token?: string; entorno?: EntornoFamilySearch; creado?: string };
+    const horas = sesion.creado ? (Date.now() - Date.parse(sesion.creado)) / 36e5 : Infinity;
+    if (!sesion.token || horas > 23) {
+      console.log("No hay una sesión de FamilySearch vigente. Primero: npm run familysearch -- --app-key TU_APP_KEY");
+      process.exit(1);
+    }
+    familySearch = new ClienteFamilySearch(sesion.token, sesion.entorno ?? "beta");
+    console.log(`Usando FamilySearch (${familySearch.entorno}).`);
   }
 
   const documentos = await Promise.all((values.documento ?? []).map(leerDocumento));
@@ -63,6 +78,7 @@ async function main() {
       esfuerzo: values.esfuerzo as "high",
       notaFamilia,
       documentos,
+      familySearch,
       alAvanzar: async (ev) => {
         if (ev.tipo === "respuesta") {
           console.log(`· paso ${ev.iteracion} (${ev.costoUSD.toFixed(3)} USD, total ${ev.totalUSD.toFixed(2)} USD)`);

@@ -9,6 +9,7 @@
   },
   "scripts": {
     "investigar": "tsx src/cli/investigar.ts",
+    "familysearch": "tsx src/cli/familysearch-login.ts",
     "exportar": "tsx src/cli/exportar.ts",
     "dossier": "tsx src/cli/dossier.ts",
     "test": "vitest run",

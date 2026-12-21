@@ -10,6 +10,7 @@ import {
   NIVELES,
   TIPOS_AFIRMACION,
 } from "../dominio/tipos.js";
+import type { ClienteFamilySearch } from "./familysearch.js";
 import { buscarEnWikiTree } from "./wikitree.js";
 
 /**
@@ -161,12 +162,46 @@ const esquemas = {
     })
     .strict()
     .describe("Busca perfiles públicos en WikiTree, un árbol colaborativo. Sirve como pista: si lo citas, regístralo como fuente arbol_publico."),
+  buscar_familysearch_arbol: z
+    .object({
+      apellido: z.string(),
+      nombre: z.string().optional(),
+      sexo: z.enum(["M", "F"]).optional(),
+      fecha_nacimiento: z.string().optional().describe("Año o fecha, p. ej. 1928 o 25 January 1928"),
+      lugar_nacimiento: z.string().optional(),
+      fecha_defuncion: z.string().optional(),
+      lugar_defuncion: z.string().optional(),
+      nombre_padre: z.string().optional(),
+      apellido_padre: z.string().optional(),
+      nombre_madre: z.string().optional(),
+      apellido_madre: z.string().optional(),
+      nombre_conyuge: z.string().optional(),
+      apellido_conyuge: z.string().optional(),
+    })
+    .strict()
+    .describe(
+      "Busca personas en el Family Tree de FamilySearch con la cuenta de la familia. Es un árbol colaborativo: solo pista (fuente arbol_publico). Usa el id devuelto en ver_registros_familysearch.",
+    ),
+  ver_registros_familysearch: z
+    .object({ persona_id: z.string().describe("Id de FamilySearch, p. ej. KWCB-9XY") })
+    .strict()
+    .describe(
+      "Lista los registros históricos que FamilySearch relaciona con una persona de su árbol: solo título, confianza y enlace. No puedes leer el registro: para cada uno relevante, registra un pendiente busqueda_manual con el enlace para que la familia lo abra y te traiga una captura o transcripción.",
+    ),
 } as const;
+
+export interface ContextoHerramientas {
+  familySearch?: ClienteFamilySearch;
+}
+
+const SOLO_FAMILYSEARCH = new Set(["buscar_familysearch_arbol", "ver_registros_familysearch"]);
 
 export type NombreHerramienta = keyof typeof esquemas;
 
-export function definicionesHerramientas(): Anthropic.Beta.Messages.BetaTool[] {
-  return Object.entries(esquemas).map(([name, schema]) => {
+export function definicionesHerramientas(ctx: ContextoHerramientas = {}): Anthropic.Beta.Messages.BetaTool[] {
+  return Object.entries(esquemas)
+    .filter(([name]) => ctx.familySearch || !SOLO_FAMILYSEARCH.has(name))
+    .map(([name, schema]) => {
     const { $schema: _omitido, ...input_schema } = z.toJSONSchema(schema) as Record<string, unknown>;
     return {
       name,
@@ -226,8 +261,13 @@ export interface ResultadoHerramienta {
   error: boolean;
 }
 
-export async function ejecutarHerramienta(e: Expediente, nombre: string, entrada: unknown): Promise<ResultadoHerramienta> {
-  if (!(nombre in esquemas)) return { contenido: `Herramienta desconocida: ${nombre}`, error: true };
+export async function ejecutarHerramienta(
+  e: Expediente,
+  nombre: string,
+  entrada: unknown,
+  ctx: ContextoHerramientas = {},
+): Promise<ResultadoHerramienta> {
+  if (!(nombre in esquemas) || (SOLO_FAMILYSEARCH.has(nombre) && !ctx.familySearch)) return { contenido: `Herramienta desconocida: ${nombre}`, error: true };
   const esquema = esquemas[nombre as NombreHerramienta];
   const parseado = esquema.safeParse(entrada);
   if (!parseado.success) {
@@ -339,6 +379,42 @@ export async function ejecutarHerramienta(e: Expediente, nombre: string, entrada
         });
         return {
           contenido: JSON.stringify({ aviso: "WikiTree es un árbol colaborativo: úsalo como pista, no como prueba.", ...r }),
+          error: false,
+        };
+      }
+      case "buscar_familysearch_arbol": {
+        const personas = await ctx.familySearch!.buscarEnArbol({
+          apellido: x.apellido,
+          nombre: x.nombre,
+          sexo: x.sexo,
+          fechaNacimiento: x.fecha_nacimiento,
+          lugarNacimiento: x.lugar_nacimiento,
+          fechaDefuncion: x.fecha_defuncion,
+          lugarDefuncion: x.lugar_defuncion,
+          nombrePadre: x.nombre_padre,
+          apellidoPadre: x.apellido_padre,
+          nombreMadre: x.nombre_madre,
+          apellidoMadre: x.apellido_madre,
+          nombreConyuge: x.nombre_conyuge,
+          apellidoConyuge: x.apellido_conyuge,
+        });
+        return {
+          contenido: JSON.stringify({
+            aviso: "Family Tree de FamilySearch: árbol colaborativo, úsalo como pista. Compara fechas, lugares y padres antes de identificar a alguien.",
+            total: personas.length,
+            personas,
+          }),
+          error: false,
+        };
+      }
+      case "ver_registros_familysearch": {
+        const registros = await ctx.familySearch!.coincidenciasEnRegistros(x.persona_id);
+        return {
+          contenido: JSON.stringify({
+            aviso: "Solo ves el título de cada registro. No es evidencia hasta que la familia lo abra y aporte la imagen o la transcripción.",
+            total: registros.length,
+            registros,
+          }),
           error: false,
         };
       }

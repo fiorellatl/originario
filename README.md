@@ -46,6 +46,17 @@ npm run investigar -- datos/mi-familia.expediente.json --nota-archivo datos/nota
 
 El agente transcribe cada documento, lo registra como fuente y, si es la imagen del original o una copia certificada, puede marcar como CONFIRMADO lo que el acta prueba.
 
+## FamilySearch (API oficial)
+
+Cada persona inicia sesión con **su propia cuenta**; nunca se piden ni guardan contraseñas.
+
+1. Crea una cuenta de desarrollador en https://developers.familysearch.org ("Get Started") y registra la app para obtener la *app key* de beta.
+2. Escribe a devsupport@familysearch.org con tu app key pidiendo registrar el redirect URI `http://127.0.0.1:5000/familysearch` (beta).
+3. `npm run familysearch -- --app-key TU_APP_KEY` abre FamilySearch para iniciar sesión y guarda la sesión en `datos/.familysearch.json` (dura hasta 24 h).
+4. `npm run investigar -- datos/mi-familia.expediente.json --familysearch`
+
+El agente busca en el Family Tree (árbol colaborativo: solo pistas) y lista los registros históricos que FamilySearch relaciona con cada persona. De esos registros solo ve título, confianza y enlace, porque su contenido solo lo muestra FamilySearch: deja un pendiente para que la familia abra cada registro y traiga una captura (`--documento`). Para usar datos reales (producción), la app debe pasar el Compatible Solution Program de FamilySearch.
+
 ## Dossier para regalar
 
 ```

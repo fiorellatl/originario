@@ -2,6 +2,7 @@ import Anthropic from "@anthropic-ai/sdk";
 import type { Expediente } from "../dominio/expediente.js";
 import { Contador } from "./costos.js";
 import { bloquesDeDocumentos, INSTRUCCIONES_DOCUMENTOS, type Documento } from "./documentos.js";
+import type { ClienteFamilySearch } from "./familysearch.js";
 import { definicionesHerramientas, ejecutarHerramienta, resumenExpediente } from "./herramientas.js";
 import { mensajeInicial, PROMPT_SISTEMA } from "./prompt.js";
 
@@ -25,6 +26,8 @@ export interface OpcionesInvestigacion {
   /** Fotos o PDF de actas que aporta la familia. */
   documentos?: Documento[];
   cliente?: Anthropic;
+  /** Sesión de FamilySearch de la familia, si inició sesión. */
+  familySearch?: ClienteFamilySearch;
   /** Se llama después de cada respuesta, para guardar el expediente y mostrar avance. */
   alAvanzar?: (evento: EventoAvance) => void | Promise<void>;
 }
@@ -51,7 +54,7 @@ export async function investigar(e: Expediente, opciones: OpcionesInvestigacion 
   const avisar = opciones.alAvanzar ?? (() => {});
 
   const herramientas: Anthropic.Beta.Messages.BetaToolUnion[] = [
-    ...definicionesHerramientas(),
+    ...definicionesHerramientas({ familySearch: opciones.familySearch }),
     { type: "web_search_20260318", name: "web_search", max_uses: opciones.maxBusquedasWeb ?? 60 },
     { type: "web_fetch_20260318", name: "web_fetch", max_uses: 60 },
   ];
@@ -123,7 +126,7 @@ export async function investigar(e: Expediente, opciones: OpcionesInvestigacion 
         // Una respuesta cortada puede traer una entrada incompleta: no se ejecuta.
         const r = cortada
           ? { contenido: "La respuesta se cortó por longitud; vuelve a enviar esta llamada.", error: true }
-          : await ejecutarHerramienta(e, llamada.name, llamada.input);
+          : await ejecutarHerramienta(e, llamada.name, llamada.input, { familySearch: opciones.familySearch });
         await avisar({ tipo: "herramienta", nombre: llamada.name, error: r.error, resultado: r.contenido });
         return { type: "tool_result", tool_use_id: llamada.id, content: r.contenido, is_error: r.error };
       }),

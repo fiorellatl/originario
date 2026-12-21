@@ -1,3 +1,57 @@
 # Originario
 
-Investigador genealógico con rigor documental.
+Investigador genealógico con rigor documental. A partir de lo que una familia sabe, un agente con Claude busca en fuentes históricas, registra cada dato con su fuente y su nivel de evidencia, y arma un árbol que solo muestra lo que está respaldado.
+
+Esta es la primera etapa: el núcleo del investigador, usable desde la terminal. La web pública y el dossier en PDF vienen después.
+
+## Cómo funciona
+
+- **El árbol se calcula, no se escribe.** El expediente guarda *afirmaciones* ("A es padre de B", "X nació en 1928 en Chiclayo"), cada una con sus citas. Solo las relaciones CONFIRMADO o MUY PROBABLE entran al árbol; el resto queda como pendiente o hipótesis.
+- **Las reglas de evidencia están en el código** (`src/dominio/evidencia.ts`), así el agente no puede exagerar la certeza:
+  - CONFIRMADO: documento original o su imagen, con transcripción literal.
+  - MUY PROBABLE: dos o más fuentes independientes que no sean árboles públicos ni testimonios.
+  - POSIBLE: al menos una fuente.
+  - NO VERIFICADO: testimonio o sin fuente.
+  - CONTRADICHO: hay evidencia incompatible.
+- **Nunca se fusionan homónimos por nombre.** Registrar a alguien con un nombre ya existente exige declarar que es otra persona y explicar por qué.
+- **Auditor** (`src/dominio/auditor.ts`): detecta fechas incompatibles, cronologías imposibles, edades improbables, homónimos y progenitores en conflicto.
+- **Privacidad:** las personas vivas (o sin dato y nacidas hace menos de 100 años) salen como "Privado" en el GEDCOM y el agente no las investiga en registros públicos.
+- **Agente** (`src/agente/`): bucle propio sobre la API de Claude con búsqueda y lectura web, búsqueda en WikiTree (solo como pista) y herramientas que escriben en el expediente. Tiene un tope de gasto; al 80 % se le pide cerrar.
+
+## Uso
+
+Requiere Node 20 o superior y credenciales de la API de Claude (`ant auth login`, o la variable `ANTHROPIC_API_KEY`).
+
+```bash
+npm install
+mkdir -p datos
+cp ejemplos/familia-ejemplo.json datos/mi-familia.json   # editar con los datos reales
+npm run investigar -- datos/mi-familia.json --presupuesto 5
+npm run exportar -- datos/mi-familia.expediente.json
+```
+
+`datos/` está en `.gitignore`: los datos reales de una familia nunca se suben al repositorio.
+
+La investigación guarda el expediente después de cada paso. Para continuar una investigación, se le pasa el expediente:
+
+```bash
+npm run investigar -- datos/mi-familia.expediente.json --presupuesto 3
+```
+
+## Pruebas
+
+```bash
+npm test
+npm run typecheck
+```
+
+## Estructura
+
+| Ruta | Qué hay |
+| --- | --- |
+| `src/dominio/` | Modelo de datos, reglas de evidencia, auditor, árbol calculado, privacidad |
+| `src/agente/` | Instrucciones, herramientas, bucle del investigador, costos, WikiTree |
+| `src/export/gedcom.ts` | Exportación GEDCOM 5.5.1 con fuentes y calidad (QUAY) |
+| `src/cli/` | Comandos `investigar` y `exportar` |
+| `supabase/migrations/` | Esquema Postgres para la versión web |
+| `ejemplos/` | Familia ficticia de ejemplo |

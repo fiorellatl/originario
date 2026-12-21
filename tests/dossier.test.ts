@@ -113,3 +113,14 @@ describe("lugares", () => {
     expect(html).not.toContain("Barrio Privado");
   });
 });
+
+describe("dossier: textos excluidos", () => {
+  it("omite pendientes y datos que mencionan una palabra", () => {
+    const { e } = expediente();
+    e.agregarPendiente({ tipo: "consulta_archivo", descripcion: "Pedir la partida registral de la casa de Jr. Reservado", prioridad: "media" });
+    e.agregarPendiente({ tipo: "entrevista", descripcion: "Preguntar por los bisabuelos", prioridad: "alta" });
+    const html = generarDossier(e.datos, { excluirTextos: ["reservado"] });
+    expect(html).not.toMatch(/reservado/i);
+    expect(html).toContain("Preguntar por los bisabuelos");
+  });
+});

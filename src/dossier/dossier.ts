@@ -25,6 +25,8 @@ export interface OpcionesDossier {
   ocultarVivos?: boolean;
   /** Ids de fuentes que no deben aparecer (se suman a las marcadas como reservadas). */
   excluirFuentes?: string[];
+  /** Palabras que no deben aparecer: se omite cualquier dato, pendiente o nota que las mencione. */
+  excluirTextos?: string[];
   maxGeneraciones?: number;
   fecha?: Date;
 }
@@ -614,6 +616,20 @@ function cadenaCSS(texto: string): string {
 }
 
 export function generarDossier(datos: DatosExpediente, opciones: OpcionesDossier = {}): string {
+  const terminos = (opciones.excluirTextos ?? []).map((t) => t.toLowerCase()).filter(Boolean);
+  const menciona = (...textos: (string | undefined)[]) => terminos.some((t) => textos.some((x) => x?.toLowerCase().includes(t)));
+  if (terminos.length) {
+    datos = {
+      ...datos,
+      afirmaciones: datos.afirmaciones.filter((a) => !menciona(a.lugar, a.valor)),
+      hipotesis: datos.hipotesis.filter((h) => !menciona(h.descripcion, h.evidenciaParaConfirmar, h.evidenciaParaDescartar)),
+      contradicciones: datos.contradicciones.filter((x) => !menciona(x.descripcion, x.explicacionPosible)),
+      pendientes: datos.pendientes.filter((x) => !menciona(x.descripcion, x.detalle)),
+      limites: datos.limites.filter((x) => !menciona(x)),
+      fuentes: datos.fuentes.filter((f) => !menciona(f.titulo, f.observaciones, f.signatura)),
+      personas: datos.personas.map((p) => (menciona(p.notas) ? { ...p, notas: undefined } : p)),
+    };
+  }
   const excluidas = new Set(opciones.excluirFuentes ?? []);
   const fuentesVisibles = new Map(
     datos.fuentes.filter((f) => !f.reservada && !excluidas.has(f.id)).map((f) => [f.id, f]),

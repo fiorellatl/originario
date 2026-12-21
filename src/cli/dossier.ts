@@ -11,6 +11,7 @@ import { generarDossier } from "../dossier/dossier.js";
  *   --dedicatoria "..."     texto breve en la portada
  *   --ocultar-vivos         no muestra ni el nombre de las personas vivas
  *   --excluir-fuente F3     deja fuera una fuente (se puede repetir)
+ *   --excluir-texto Pachitea  omite todo dato, pendiente o nota que mencione esa palabra (se puede repetir)
  *   --fuentes               solo lista las fuentes con su id, para decidir cuáles excluir
  *   --generaciones 4        generaciones del árbol dibujado
  *   --salida archivo.html
@@ -25,6 +26,7 @@ const { values, positionals } = parseArgs({
     dedicatoria: { type: "string" },
     "ocultar-vivos": { type: "boolean", default: false },
     "excluir-fuente": { type: "string", multiple: true },
+    "excluir-texto": { type: "string", multiple: true },
     fuentes: { type: "boolean", default: false },
     generaciones: { type: "string" },
     salida: { type: "string" },
@@ -58,6 +60,7 @@ const html = generarDossier(expediente.datos, {
   dedicatoria: values.dedicatoria,
   ocultarVivos: values["ocultar-vivos"],
   excluirFuentes: values["excluir-fuente"],
+  excluirTextos: values["excluir-texto"],
   maxGeneraciones: generaciones && generaciones > 0 ? generaciones : undefined,
 });
 const salida = values.salida ?? entrada.replace(/(\.expediente)?\.json$/, "") + ".dossier.html";

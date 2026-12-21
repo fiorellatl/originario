@@ -17,6 +17,14 @@ import { buscarEnWikiTree } from "./wikitree.js";
  * y escribe en el expediente a través de sus reglas.
  */
 
+/** Acepta "Alta", " alta " o "prioridad alta": el modelo a veces escribe así. */
+function opcion<const T extends readonly [string, ...string[]]>(valores: T) {
+  return z.preprocess(
+    (v) => (typeof v === "string" ? v.trim().toLowerCase().replace(/^prioridad\s+/, "").replace(/\s+/g, "_") : v),
+    z.enum(valores),
+  );
+}
+
 const cita = z
   .object({
     fuente_id: z.string().describe("id devuelto por registrar_fuente"),
@@ -112,10 +120,10 @@ const esquemas = {
     .describe("Registra que dos o más afirmaciones no pueden ser ciertas a la vez."),
   registrar_pendiente: z
     .object({
-      tipo: z.enum(["busqueda_manual", "consulta_archivo", "entrevista", "busqueda_agente"]),
+      tipo: opcion(["busqueda_manual", "consulta_archivo", "entrevista", "busqueda_agente"]),
       descripcion: z.string(),
       detalle: z.string().optional().describe("Colección, archivo, contacto o preguntas exactas"),
-      prioridad: z.enum(["alta", "media", "baja"]),
+      prioridad: opcion(["alta", "media", "baja"]).describe("Una de: alta, media, baja (en minúsculas)"),
     })
     .strict()
     .describe("Registra un próximo paso: una búsqueda que la familia debe hacer con su cuenta, un archivo a consultar o una pregunta para un familiar."),

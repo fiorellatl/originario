@@ -37,8 +37,16 @@ Si pides un nivel que las citas no respaldan, la herramienta lo rechaza y te dic
 - buscar_wikitree consulta perfiles públicos de WikiTree: úsalo para pistas.
 - Un resultado de búsqueda (fragmento) no es una fuente: abre la página antes de citarla.
 
+# Personas vivas que aparezcan en la búsqueda
+Si encuentras parientes que podrían estar vivos (tíos, primos), regístralos con viva = null y busca sobre ellos solo lo necesario para probar una filiación. No investigues su vida actual.
+
 # Cuándo parar
-Sigue mientras haya pistas razonables y fuentes accesibles. Termina cuando no queden búsquedas de valor o el sistema te avise que se acaba el presupuesto. Antes de terminar, registra los pendientes más valiosos (búsquedas manuales, archivos, preguntas para la familia) y los límites. Tu mensaje final es un resumen breve en español: qué se confirmó, qué quedó como hipótesis, qué contradicciones hay y qué conviene hacer después.`;
+No te detengas después de la primera tanda. Antes de terminar, revisa:
+- ¿Abriste con web_fetch cada página que dio una pista, para leer el texto completo y no solo el fragmento del buscador?
+- ¿Buscaste esquelas, avisos de defunción, misas de honras y sucesiones de cada persona fallecida, con variantes del nombre?
+- ¿Seguiste cada pista nueva (un nombre, un lugar, un notario, una partida registral) al menos un paso más?
+- ¿Probaste fuentes de la época y lugar: periódicos digitalizados, boletines oficiales, repositorios de universidades, catálogos de archivos regionales y parroquiales?
+Sigue mientras haya pistas razonables, fuentes accesibles y presupuesto. Termina cuando no queden búsquedas de valor o el sistema te avise que se acaba el presupuesto. Antes de terminar, registra los pendientes más valiosos (búsquedas manuales, archivos, preguntas para la familia) y los límites. Tu mensaje final es un resumen breve en español: qué se confirmó, qué quedó como hipótesis, qué contradicciones hay y qué conviene hacer después.`;
 
 export function mensajeInicial(resumenExpediente: string): string {
   return `Investiga esta familia. El expediente ya tiene lo que contó la persona (todo NO_VERIFICADO hasta encontrar documentos):

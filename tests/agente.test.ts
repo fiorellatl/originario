@@ -124,3 +124,24 @@ describe("bucle del investigador", () => {
     expect(r.costo.usd).toBeGreaterThanOrEqual(5);
   });
 });
+
+describe("pendientes", () => {
+  it("acepta la prioridad con mayúsculas o con la palabra prioridad", async () => {
+    const e = expedienteDesdeDatosIniciales(ejemplo);
+    for (const prioridad of ["Alta", "prioridad media", " baja "]) {
+      const r = await ejecutarHerramienta(e, "registrar_pendiente", { tipo: "Busqueda manual", descripcion: "x", prioridad });
+      expect(r.error).toBe(false);
+    }
+    expect(e.datos.pendientes.map((p) => [p.tipo, p.prioridad])).toEqual([
+      ["busqueda_manual", "alta"],
+      ["busqueda_manual", "media"],
+      ["busqueda_manual", "baja"],
+    ]);
+  });
+
+  it("anuncia las opciones de prioridad en el esquema", () => {
+    const h = definicionesHerramientas().find((x) => x.name === "registrar_pendiente")!;
+    const props = (h.input_schema as { properties: Record<string, { enum?: string[] }> }).properties;
+    expect(props.prioridad!.enum).toEqual(["alta", "media", "baja"]);
+  });
+});
